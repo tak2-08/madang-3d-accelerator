@@ -235,7 +235,7 @@ What MADANG adds is a combination: **cores in a ring, a one-piece water block th
 
 ## 11. Weaknesses and limits
 
-- **We may have set HBM power too low.** We chose 20 W from a published range of 15 to 30 W [22]. The peak reaches 76°C at 30 W and passes 100°C at 60 W. Recalculated at HBM4 size, HBM4 at full speed reaches 87°C and HBM4E 112°C, above the usual 85°C limit for DRAM. **Not being able to run the newest HBM at full speed is the biggest weakness of this design.**
+- **We may have set HBM power too low.** We chose 20 W from a published range of 15 to 30 W [22]. Without the heat of the voltage converters, the peak reaches 76°C at 30 W and passes 100°C at 60 W. Recalculated at HBM4 size with that heat included, HBM4 at full speed reaches 88°C and HBM4E 113°C, above the usual 85°C limit for DRAM. **Not being able to run the newest HBM at full speed is the biggest weakness of this design.**
 - **Matching heights.** The one-piece block must touch the tops of the cores and the SRAM at the same time. How to absorb differences of tens of micrometres is an open problem.
 - **Thermal expansion.** Copper and silicon expand by different amounts, so stress builds up around the centre post. A cooling block made of silicon is another candidate.
 - **Water problems.** Pressure loss, clogging and leaks in narrow channels need solutions. Cooling the water to 25°C lowers the HBM peak to 52°C, but condensation could form.
