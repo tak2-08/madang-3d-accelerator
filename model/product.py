@@ -18,6 +18,19 @@ AREA = dict(cores_8=8 * CORE, cores_2p2=2 * LONG + 2 * CORE, sram=4 * TILE, hbm=
 def dies_per_wafer(a, scribe=0.1):
     a = (math.sqrt(a) + scribe) ** 2
     return math.pi * 150 ** 2 / a - math.pi * 300 / math.sqrt(2 * a)
+def count_on_wafer(w, h, radius=147., scribe=0.1, steps=40):
+    """whole w x h dies on a grid inside the usable radius (3 mm edge left out), best of many grid positions: a check on the formula"""
+    w, h = w + scribe, h + scribe; best = 0
+    for i in range(steps):
+        for j in range(steps):
+            n = 0
+            for r in range(-int(radius / h) - 2, int(radius / h) + 2):
+                y = max(abs((r + j / steps) * h), abs((r + 1 + j / steps) * h))
+                if y < radius:
+                    half = math.sqrt(radius ** 2 - y * y); n += math.floor(half / w - i / steps) - math.ceil(-half / w - i / steps)
+            best = max(best, n)
+    return best
+def two_of_three(d0): return (y := math.exp(-d0 * LONG / 300)) ** 3 + 3 * y * y * (1 - y)      # long die with at least two good cores
 def good_die(a, wafer, d0): return wafer / (dies_per_wafer(a) * math.exp(-d0 * a / 100))
 
 CASES = {   #            N2 wafer [s], N5 wafer [s], defects/cm2, HBM $/GB [s], bonding+packaging, cooler, power parts+board+test, success per bond
@@ -26,8 +39,9 @@ CASES = {   #            N2 wafer [s], N5 wafer [s], defects/cm2, HBM $/GB [s], 
     "high":   dict(n2=36e3, n5=19e3, d0=0.20, hbm=48.0, pack=4000, cool=600, test=1200, bond=0.98),
 }
 GB, TSV = 9 * 32, 1.2                       # nine 8-high 32 GB stacks [s]; 40 $/GB = the 5 $/Gb floor for HBM4E [s], 48 is ours [a]; +20 % for through-silicon vias [a]
-def cost(c, two=False, tested_top=False):
-    cores = 2 * good_die(LONG, c["n2"], c["d0"]) + 2 * good_die(CORE, c["n2"], c["d0"]) if two else 8 * good_die(CORE, c["n2"], c["d0"])
+def cost(c, two=False, tested_top=False, salvage=False):
+    long_die = c["n2"] / (dies_per_wafer(LONG) * two_of_three(c["d0"])) if salvage else good_die(LONG, c["n2"], c["d0"])
+    cores = 2 * long_die + 2 * good_die(CORE, c["n2"], c["d0"]) if two else 8 * good_die(CORE, c["n2"], c["d0"])
     sram = 4 * TSV * good_die(TILE, c["n5"], c["d0"]); hbm = GB * c["hbm"]; n = 4 if two else 8
     rest = c["pack"] + c["cool"] + c["test"]; parts = cores + sram + hbm + rest
     if tested_top:                          # cores bonded to the SRAM tier and tested before they meet the HBM
@@ -65,6 +79,9 @@ if __name__ == "__main__":
     print(f"dies per wafer: core {dies_per_wafer(CORE):.0f}, long {dies_per_wafer(LONG):.0f}, SRAM tile {dies_per_wafer(TILE):.0f}")
     for two in (False, True):
         for k, c in CASES.items(): print("2+2" if two else "8  ", k, {a: round(b) for a, b in cost(c, two).items()})
+    for k, c in CASES.items():
+        a = cost(c, True, salvage=True); print("2+2, long dies kept with 2 of 3 cores good,", k, {x: round(a[x]) for x in ("cores", "loss", "total")})
+    print("counted on the wafer: " + ", ".join(f"{n} {count_on_wafer(w, h)}" for n, w, h in (("core", 11, 11), ("long", 32.8, 11), ("SRAM tile", STACK[0] / 2, STACK[1] / 2))))
     for two in (False, True): print("middle, top half tested first", "2+2" if two else "8", round(cost(CASES["middle"], two, True)["total"]))
     print(f"non-memory efficiency TF/W: " + ", ".join(f"{k} {rest_eff(k)*1e3:.1f}" for k in CHIPS) + f"; low case {LOW:.1f} PF")
     print(f"area ceiling at Rubin density (two full fields): {17.5 / (2 * 858) * 968:.1f} PF; SRAM {4*TILE_CACHE*1.78*.5/1024:.2f} GB")

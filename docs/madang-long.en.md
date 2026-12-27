@@ -50,7 +50,7 @@ The original idea<sup>†</sup> gave two reasons.
 
 **Protecting the HBM from heat.** This reason had to be corrected. The SRAM tier is silicon, which spreads heat well rather than blocking it. The HBM also makes its own heat, and that heat has to leave upward. When we put an insulating layer between SRAM and HBM, the HBM peak rose from 76°C to 119°C.
 
-So the SRAM is not a shield but a **buffer**. If half of each core's power is concentrated in a 3×3 mm spot, the HBM peak is about 2°C lower with the SRAM tier than without it (75.8°C against 77.7°C). That helps, but not by much. The main reason to put SRAM in the middle is data, not heat.
+So the SRAM is not a shield but a **buffer**. If half of each core's power is concentrated in a 3×3 mm spot, the HBM peak is about 2°C lower with the SRAM tier than without it (75.8°C against 77.6°C). That helps, but not by much. The main reason to put SRAM in the middle is data, not heat.
 
 ### How much core-to-core delay it removes
 
@@ -65,7 +65,7 @@ With the centre empty, cores on opposite sides must go round the ring (A), chang
 
 These figures assume no congestion. There is a second effect. If one core reads data from the HBM and leaves it in the SRAM, the other seven need not go to the HBM at all. This helps when the same weights go to every core and when results are summed across cores. When eight cores use the same data, energy falls by about 44%.
 
-**It reduces the delay but does not remove it.** Passing a signal to a neighbouring core through the SRAM-tier wiring takes 3.0 ns, less than the 4.2 ns of a direct link. Storing data in the SRAM and reading it back, however, takes 10.2 ns. Direct links are not needed for speed, but we would keep them to share the traffic and as a spare path. Heavy traffic would slow things further. Details are in [appendix A](madang-appendix.en.md).
+**It reduces the delay but does not remove it.** Passing a signal to a neighbouring core through the SRAM-tier wiring takes 3.0 ns, less than the 4.2 ns of a direct link. Storing data in the SRAM and reading it back, however, takes 10.2 ns. Direct links are not needed for speed, but we would keep them to share the traffic and as a spare path. Traffic adds waiting time: in a simple queueing calculation, the average rises from 6.1 to 6.7 ns when the busiest link is 80% full. Details are in [appendix A and J](madang-appendix.en.md).
 
 ## 4. Structure
 
@@ -103,18 +103,18 @@ These results assume 60 W per core, 20 W per HBM stack and 40°C water.
 
 | Case | HBM peak | Centre HBM average |
 |---|---|---|
-| Donut with the hole simply filled | 97.8°C | 93.3°C |
+| Donut with the hole simply filled | 97.4°C | 93.1°C |
 | T block, ordinary cold-plate level | 75.8°C | 61.7°C |
 | **T block, microchannels (base design)** | **67.3°C** | **53.8°C** |
-| Full 3×3, microchannels, same total power | 66.3°C | 63.4°C |
+| Full 3×3, microchannels, same total power | 66.2°C | 63.4°C |
 
 - **The centre benefits most.** The centre HBM runs about 10°C cooler than in a full 3×3.
 - **The area right under the cores benefits only a little.** Heat moves well sideways inside HBM, but the stack is very thin. Most heat from the outer HBM still leaves through the cores.
 - **The donut shape does not lower the peak temperature.** The microchannels did that.
 
-So how can the cool spot at the centre be used? **By moving hot circuits there.** When we moved 80 W of heat from memory links, controllers and voltage converters from under the cores to under the centre post, the SRAM peak fell from 81°C to 69°C and the cores from 75°C to 64°C (ordinary cold-plate level). In exchange, the centre HBM warms to 77°C. On the cooling side, we think this is the donut's most useful advantage.
+So how can the cool spot at the centre be used? **By moving hot circuits there.** When we moved 80 W of heat from memory links, controllers and voltage converters from under the cores to under the centre post, the SRAM peak fell from 81°C to 69°C and the cores from 75°C to 63°C (ordinary cold-plate level). In exchange, the centre HBM warms to 77°C. On the cooling side, we think this is the donut's most useful advantage.
 
-The microchannel performance we assumed (200,000 W per square metre per °C) is close to an estimate for a silicon microchannel cooler published in 2007 [1]. That device had only about a quarter of our area, though. Matching its performance would take about four times the water, roughly 5 litres per minute.
+The microchannel performance we assumed (200,000 W per square metre per °C) is close to an estimate for a silicon microchannel cooler published in 2007 [1]. That device had only about a quarter of our area, though. Matching its performance would take about four times the water, roughly 5 litres per minute. At that flow the water cannot run straight across the plate in one pass, because the pressure needed would be about 21 bar. Split into six short zones, it falls to about 0.6 bar ([appendix H](madang-appendix.en.md)).
 
 ## 6. How power gets in
 
@@ -123,7 +123,7 @@ Stacking cores on memory is already being studied, and power is its biggest weak
 - **Core power comes from the sides.** The side rails take in 48 V and first step it down to about 6 V. The rim columns carry it up to the SRAM ledge, and the final step down happens right under the cores.
 - **HBM power and signals come from below.** The two paths do not overlap, so the large core current does not pass through the HBM.
 
-Sending 525 W to the cores and SRAM takes about 11 A at 48 V, or about 88 A at 6 V. Shared by 52 columns on four sides, that is about 1.7 A each, or about 3.4 A with columns on two sides only. Crossing the tier at 6 V cost about 0.1% of the voltage, while sending 0.75 V directly cost nearly 8%. **Receiving a higher voltage at the sides is a precondition for this structure.**
+Sending 583 W, including the conversion loss, to the cores and SRAM takes about 12 A at 48 V, or about 97 A at 6 V. Half of the columns carry current in and half carry it back. With 52 columns on four sides, that is about 3.7 A each, or about 7.5 A with columns on two sides only ([appendix I](madang-appendix.en.md)). Crossing the tier at 6 V cost about 0.1% of the voltage, while sending 0.75 V directly cost nearly 8%. **Receiving a higher voltage at the sides is a precondition for this structure.**
 
 The ledge is thin silicon and would crack easily without support underneath. The columns support it, and mold compound fills the space between them. At 90% conversion efficiency, the converters alone add about 58 W of heat. As much of the step-down as possible should happen at the rails, and converters inside the stack should sit where cooling is good.
 
@@ -134,7 +134,7 @@ The ledge is thin silicon and would crack easily without support underneath. The
 HBM4-class stacks measure about 12.8×11 mm, wider than a core in one direction. Laid out as they are, the lower layers stick out about 2.2 mm past the cores on two sides. That space can serve cooling or power<sup>†</sup>.
 
 - **Cooling:** lowering a rim of the water block (14) onto the two wide sides cuts the HBM peak from 68.8°C to 65.1°C. On the other two sides the cores and the HBM end at the same line, so there is no edge to cool.
-- **Power:** feeding the cores from just the other two sides raises the voltage drop at 6 V only from 0.12% to 0.30%. The SRAM tier has to extend about 2 mm past the HBM there, so the columns have something to support.
+- **Power:** feeding the cores from just the other two sides raises the voltage drop at 6 V only from 0.12% to 0.30%. Counting the columns, solder joints and shelf as well, it is 0.18% and 0.43%. The SRAM tier has to extend about 2 mm past the HBM there, so the columns have something to support.
 
 We therefore think the best use is **cooling on the two wide sides and power on the other two** ([appendix C](madang-appendix.en.md)).
 
@@ -221,8 +221,11 @@ The individual parts are not new. These came first.
 - **Qualcomm HBC:** stacks LPDDR on a compute die. The order is reversed, with the compute die under the DRAM [6].
 - **imec's HBM-on-GPU study:** analysed HBM stacked on a GPU, and cut the peak temperature from 141.7°C to 70.8°C with several measures, including a lower clock and double-sided cooling [19].
 - **AMD 9800X3D and Fujitsu MONAKA:** place an SRAM die under the cores [20][21].
+- **An IBM patent filed in 2008:** opens a gap between the upper dies and lowers part of the lid through it to touch the die below. This is the closest to our water block.
+- **A Google patent from 2019:** places the compute parts of a chip in a ring around a cooler centre, with a liquid-cooled plate on top. This is the closest to our ring.
+- **A Georgia Tech and SK hynix study from 2025:** puts logic on HBM and feeds it at 6 V, stepped down near the logic. This is the closest to our power feed.
 
-What MADANG adds is a combination: **cores in a ring, a one-piece water block that reaches through the hole to the SRAM, and sides reserved for core power.** We did not find this exact combination. We do not claim to be first, and we have not searched every patent.
+What MADANG adds is a combination: **cores in a ring, a one-piece water block that reaches through the hole to the SRAM, and sides reserved for core power.** We did not find this exact combination. We do not claim to be first, and our patent search was limited. The sources, the differences and what we could not open are in [appendix K](madang-appendix.en.md).
 
 ## 10. What we refined
 
@@ -238,11 +241,11 @@ What MADANG adds is a combination: **cores in a ring, a one-piece water block th
 - **We may have set HBM power too low.** We chose 20 W from a published range of 15 to 30 W [22]. Without the heat of the voltage converters, the peak reaches 76°C at 30 W and passes 100°C at 60 W. Recalculated at HBM4 size with that heat included, HBM4 at full speed reaches 88°C and HBM4E 113°C, above the usual 85°C limit for DRAM. **Not being able to run the newest HBM at full speed is the biggest weakness of this design.**
 - **Matching heights.** The one-piece block must touch the tops of the cores and the SRAM at the same time. How to absorb differences of tens of micrometres is an open problem.
 - **Thermal expansion.** Copper and silicon expand by different amounts, so stress builds up around the centre post. A cooling block made of silicon is another candidate.
-- **Water problems.** Pressure loss, clogging and leaks in narrow channels need solutions. Cooling the water to 25°C lowers the HBM peak to 52°C, but condensation could form.
+- **Water problems.** The channels must be split into short zones, or the pressure is far too high. How to feed those zones, and how to prevent clogging and leaks, is still open. The water also warms by about 2.6°C on its way. If it enters at 40°C, HBM4E would have to slow from 2.19 to about 2.02 TB/s to stay at 85°C. Cooling the water to 25°C lowers the HBM peak to 52°C, but condensation could form.
 - **Side power.** The high-voltage columns, the strength of the ledge, and the heat and size of the converters are all unproven.
 - **External signals.** The cores' external signals must go through the HBM or the rim. Both have drawbacks.
 - **Assembly yield.** Attaching 8 chiplets, 4 SRAM pieces and 9 HBM stacks takes 21 bonds. Even at 99% success each, the chance that all succeed is 81%. The yield gained with small chiplets could be lost in assembly.
-- **Limits of the model.** It does not compute water flow or complex power maps. The numbers only show which way things move.
+- **Limits of the model.** The temperature model does not include water flow or complex power maps. Water, power columns and network traffic were only estimated separately, with simple formulas ([appendix H to J](madang-appendix.en.md)). The numbers only show which way things move.
 
 Three things should be checked first. Does the high-voltage side feed work? Can the block make good contact at two heights? Does HBM4E at reduced speed really stay under 85°C?
 
@@ -275,7 +278,7 @@ To solve this on a computer, we divided the structure into small cells (the fini
 
 ### 12.3 Heat taken away by the water
 
-We did not calculate the water flow itself. Instead, a single number <i>h</i> says how much heat the water takes from 1 m² when the surface is 1°C hotter than the water.
+The temperature model does not calculate the water flow itself (a separate estimate is in [appendix H](madang-appendix.en.md)). Instead, a single number <i>h</i> says how much heat the water takes from 1 m² when the surface is 1°C hotter than the water.
 
 ![q″ = h (T\_s − T\_w), G\_w = s² / (1/h + t/2k)](../images/eq/04-water.png)
 
@@ -369,7 +372,7 @@ The hand calculation gives 69 mV and the model 59 mV, because in the model some 
 **All of this is a paper estimate.** Inputs and working are in [appendix E to G](madang-appendix.en.md) and [`product.py`](../model/product.py).
 
 - **Size:** eight 11×11 mm compute dies (968 mm²), four SRAM pieces (1,540 mm²) and nine HBM4E stacks. The whole stack is about 39.5×39 mm and about 1.1 mm tall. We assumed a package of about 75×75 mm.
-- **Cost:** about USD 8,400 to USD 33,100 in parts and assembly per unit, with a middle case of about USD 19,800. HBM is about three quarters of the parts cost. Design and mask costs are not included, and this is not a selling price.
+- **Cost:** about USD 8,400 to USD 33,100 in parts and assembly per unit, with a middle case of about USD 19,800. HBM is about three quarters of the parts cost. Design, masks, verification and early production losses are not included, and this is not a selling price.
 - **Performance:** 288 GB of memory, 20 TB/s of bandwidth and 6.6 PFLOPS of 8-bit compute at about 1 kW.
 
 | | Bandwidth | FP8 compute | Power | 70B model, generating for 64 users | Prompt processing |

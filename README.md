@@ -57,7 +57,7 @@ HBM peak temperature under the same conditions (705 W in total, 40°C water):
 | Base design + half the memory power (assumes low-power LPDDR)<sup>†</sup> | 59.0°C |
 | Base design + underside water cooling | 51.4°C |
 
-The T block cools more than the cores. **It also partly cools the SRAM and HBM below.**<sup>†</sup> The centre HBM runs about 10°C cooler than in a full 3×3. The effect is small right under the cores, though, and at equal total power the peak itself is similar to a full 3×3 (66.3°C).
+The T block cools more than the cores. **It also partly cools the SRAM and HBM below.**<sup>†</sup> The centre HBM runs about 10°C cooler than in a full 3×3. The effect is small right under the cores, though, and at equal total power the peak itself is similar to a full 3×3 (66.2°C).
 
 The equations we solved, the values we put in and a worked example by hand are in [section 12 of the long version](docs/madang-long.en.md#12-how-we-calculated).
 

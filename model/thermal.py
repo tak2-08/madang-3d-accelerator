@@ -51,7 +51,7 @@ def layers(mode, barrier, solid, phy=None):
     for _ in range(2): L.append((tb / 2, k, k, 0 * X, "bond"))
     k = np.full_like(X, SI)
     if deep: k = np.where(CEN & DIE, CU, k)
-    qs = np.where(DIE, P_SRAM / AREA_DIE / T_SRAM, 0.)
+    qs = np.full_like(X, 9 * P_SRAM / (36e-3) ** 2 / T_SRAM)      # one continuous tier: its heat is spread evenly, as in variants.py
     near = lambda a: (np.where(a < 6e-3, a, abs(a - 12e-3)) < 1.5e-3)   # a 3 x 3 mm block in the middle of a cell
     if phy == "under cores":
         qs = qs + np.where(near(X) & near(Y) & ~CEN, P_PHY / 9e-6 / T_SRAM, 0.)

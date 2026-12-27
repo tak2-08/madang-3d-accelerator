@@ -72,8 +72,8 @@ The SRAM tier has two separate effects.
 ### A.6 Limits
 
 - **SRAM access takes time too.** Writing data to the SRAM for a neighbour to read back takes 10.2 ns, against 4.2 ns over a direct link.
-- **Passing through without storing is faster than a direct link.** Using only the SRAM-tier wiring takes 2.2 + 0.8 for going down and up = 3.0 ns. The 6.11 ns average above uses this value. Direct links are therefore not needed for speed. We would still keep them as a second path, to spread the traffic and to have a spare if one path fails. We did not calculate that benefit, because this model leaves out congestion.
-- **Congestion slows it down.** Cores using the same SRAM bank or the centre crossing at once have to queue. This calculation leaves that out.
+- **Passing through without storing is faster than a direct link.** Using only the SRAM-tier wiring takes 2.2 + 0.8 for going down and up = 3.0 ns. The 6.11 ns average above uses this value. Direct links are therefore not needed for speed. We would still keep them as a second path, to spread the traffic and to have a spare if one path fails. The shortest routes in this model all use the SRAM tier, so the direct links stay free to take over some traffic. We did not calculate how much that helps.
+- **Congestion slows it down.** Cores using the same link at once have to queue. The table above leaves that out, and section J estimates it. Conflicts inside an SRAM bank are not covered in either.
 - **Shared data must be kept consistent.** Doing it in hardware adds circuits and traffic. Doing it in software adds work for the compiler.
 - **Capacity is about 1.1 GB by our estimate.** It takes the density of AMD's V-Cache [26] and assumes half the area is usable, not counting the shelf for the power columns. The weights of a 70B model (about 71 GB) do not fit.
 - **The network produces heat too.** Fortunately, the centre crossing lies under the post, where cooling is best.
@@ -222,7 +222,7 @@ This size assumes core power on two sides. With columns and shelves on all four 
 
 Code: [`product.py`](../model/product.py)
 
-This is the **cost of parts and assembly** for one unit. It is not a selling price, and it leaves out design and masks. One 300 mm wafer yields 514 small dies, 159 long dies or 148 SRAM pieces before defects.
+This is the **cost of parts and assembly** for one unit. It is not a selling price. It leaves out design, masks, verification, losses in early production, sales and warranty. By the usual area formula, one 300 mm wafer yields 514 small dies, 159 long dies or 148 SRAM pieces before defects. Counting real rectangles on the wafer gives 506, 156 and 150, so the long shape changes little.
 
 | Item (US dollars) | Low | Middle | High |
 |---|---|---|---|
@@ -235,6 +235,7 @@ This is the **cost of parts and assembly** for one unit. It is not a selling pri
 | Loss from failed assembly | 841 | 3,768 | 11,452 |
 | **Total (8 small dies)** | **8,420** | **19,803** | **33,122** |
 | Total (2+2) | 8,340 | 19,213 | 31,110 |
+| Total (2+2, long dies with one faulty core also used) | 8,263 | 19,017 | 30,519 |
 
 | Input | Low / middle / high | Basis |
 |---|---|---|
@@ -248,7 +249,7 @@ This is the **cost of parts and assembly** for one unit. It is not a selling pri
 
 - **HBM is most of the cost.** It is about 72% of the parts cost in the middle case. For comparison, one estimate put the production cost of an NVIDIA B200 at about USD 6,400 [53], though at a time when HBM was much cheaper.
 - **Failed assembly is expensive.** One bad attachment throws away the costly HBM as well. If the cores and SRAM are bonded and tested before they meet the HBM, the middle case falls to USD 18,408.
-- **2+2 costs almost the same.** It looks about 3% cheaper, but with that early test it comes to USD 18,529 and the advantage disappears.
+- **2+2 costs almost the same.** It looks about 3% cheaper, but with that early test it comes to USD 18,529 and the advantage disappears. If long dies with one faulty core are used too, it is USD 18,334, about the same again. Those units have fewer working cores and would sell as a lower grade.
 
 One-off costs are separate. Designing a 2 nm-class chip from scratch was once estimated at about USD 725 million [52]. A mask set costs about USD 15 million at N3 [50] and should cost more at N2. The 2+2 layout needs one more compute mask set.
 
@@ -305,10 +306,96 @@ The other chips' figures are not measurements either. They are public specificat
 
 - **Total compute is about a third of the newest chips.** In processing long prompts, MADANG is behind Rubin and MI455X both in total and per kilowatt.
 - **The lead in generation per kilowatt is not a proven advantage.** Our power is a paper estimate, while theirs is a maximum that includes chip-to-chip links and margin.
+- **The compute figure is borrowed.** It assumes that MADANG's cores would be as efficient as those of finished products. No core has been designed, so 6.6 PFLOPS is a target rather than a result.
 - **There is no thermal margin.** These figures have the HBM at exactly 85°C. Adding margin would cut bandwidth first.
 - **There is no software and no validation.** In real products, these make a large difference to performance.
 
 The use that suits this structure is therefore not training or long prompts, but **token generation, where bandwidth matters most**.
+
+## H. Water flow
+
+Code: [`water.py`](../model/water.py)
+
+The temperature model uses one number for cooling, 200,000 W/m²K, and treats the water as 40°C everywhere. Here we check whether water can really do that. We assumed channels 0.05 mm wide and 0.3 mm deep with 0.05 mm walls between them, over a 36×36 mm plate, and smooth (laminar) flow. The program solves the flow in the channel cross-section itself. For square and 1:2 channels, it matches textbook friction values [55].
+
+**The cooling number is reachable on paper.** These channels give about 258,000 W/m²K, above the 200,000 we used.
+
+**The path must be short.** At 5 litres per minute, the pressure depends mostly on how far the water travels in the narrow channel.
+
+| How the plate is divided | Water speed | Pressure loss | Pumping power |
+|---|---|---|---|
+| One pass, 36 mm | 15.4 m/s | 2,121 kPa | 177 W |
+| 3 zones, 12 mm each | 5.1 m/s | 236 kPa | 19.6 W |
+| **6 zones, 6 mm each** | **2.6 m/s** | **59 kPa** | **4.9 W** |
+| 12 zones, 3 mm each | 1.3 m/s | 15 kPa | 1.2 W |
+
+One pass is impossible in practice. Six zones or more are reasonable, and the 2007 cooler [1] was built the same way, with a flow path of about 3 mm. The water block therefore needs a layer that distributes water to many short zones, which our drawings do not show.
+
+**The water warms up.** At 5 litres per minute, 705 W warms it by 2.0°C, and the roughly 900 W at the 85°C limit warms it by about 2.6°C. The temperatures in this text hold if the water stays at 40°C to the end, so it should enter at about 37.4°C. If it enters at 40°C and we take the outlet temperature for the whole plate, the limit falls from 35.8 W to 33.1 W per stack. HBM4E then drops from 2.19 to 2.02 TB/s, about 8% less.
+
+**Not included:** pressure loss in the distribution layer, uneven flow between channels, clogging, and the flow inside the centre post.
+
+## I. Power columns
+
+Code: [`columns.py`](../model/columns.py)
+
+Section C counted only the loss inside the SRAM tier. Here we add the columns, their solder joints and the shelf. The load is 583 W: 480 W for the cores, 45 W for the SRAM and 58 W of conversion loss. That is 97 A at 6 V. We assumed copper columns 1.2 mm square and 0.85 mm tall with SAC305 solder at both ends [56], and that the current comes back through as many columns as it goes in.
+
+| | Columns on four sides (52) | Columns on two sides (26) |
+|---|---|---|
+| Current per column | 3.7 A | 7.5 A |
+| Current density | 2.6 A/mm² | 5.2 A/mm² |
+| Loss in columns and solder | 0.14 mV | 0.29 mV |
+| Loss in the shelf | 1.9 mV | 3.7 mV |
+| Loss in the SRAM tier | 8.9 mV | 21.6 mV |
+| **Total, there and back** | **10.9 mV (0.18%)** | **25.6 mV (0.43%)** |
+
+**The columns are not the bottleneck.** Almost all of the loss is in the thin wiring of the tier. **We also corrected an error here.** An earlier version gave 1.7 A and 3.4 A per column. It left out the conversion loss and treated every column as carrying current in the same direction.
+
+**Not included:** contact resistance beyond the solder, uneven sharing between columns, fast changes in current, and the last step down under the cores.
+
+## J. Network traffic
+
+Code: [`congestion.py`](../model/congestion.py)
+
+The delays in section A assume an empty network. Here every core sends data to random other cores, and packets queue at each link. We assumed that each boundary between cells carries 2 TB/s in each direction, about the speed of one HBM stack here, and that packets are 256 bytes. We used a standard queueing formula and checked it by simulating 150,000 packets. The two differed by at most about 5%.
+
+| How full the busiest link is | Ring only | With the SRAM-tier route |
+|---|---|---|
+| Nearly empty | 9.6 ns | 6.1 ns |
+| 50% | 9.7 ns | 6.3 ns |
+| 80% | 10.2 ns | 6.7 ns |
+| 95% | 12.4 ns | 8.3 ns |
+| **Traffic per core when a link fills up** | **1.75 TB/s** | **2.67 TB/s** |
+
+**The SRAM-tier route also carries about half as much traffic again.** The benefit is therefore not only shorter delay.
+
+**The centre is a busy spot, though.** No core sits above the centre HBM, so all of its data has to travel sideways through the SRAM tier. That alone takes up 27% of the links around the centre and lowers the limit from 2.67 to 2.26 TB/s per core.
+
+**Data placement matters.** Summing partial results is light: for 64 users we estimate about 20 GB/s per core. Copying everything from all nine HBM stacks to all eight cores is impossible, because 19.7 TB/s would have to reach each core. Each core should work mostly on data from the HBM below it.
+
+**Not included:** conflicts inside SRAM banks, bursts, limited buffers and protocol overhead. A real network fills up earlier.
+
+## K. Prior work
+
+We looked for each element and for the combination on 27 December 2026, using web search, Google Patents, Justia, arXiv and ResearchGate, mostly in English. We opened the sources below ourselves. **This is a list of similar work, not a legal opinion**, and it does not say whether anything can be patented or used freely.
+
+| Prior work | What is close | What differs in MADANG |
+|---|---|---|
+| IBM patent US 7,928,562 (filed 2008) [57] | **Closest to the T block.** The upper dies are split to leave a gap, and part of the lid reaches through it to touch the die below | A ring of eight cores, water channels in the block, SRAM and HBM below |
+| Google patent US 11,158,566 (filed 2019) [58] | **Closest to the ring.** The compute parts of a chip form a ring around a cooler centre, under a liquid-cooled plate | The centre is an opening the cooler goes down through. In the Google patent the plate stays on top |
+| Georgia Tech and SK hynix, 2025 [59] | **Closest to the power feed.** Logic on HBM, 6 V supply, step-down near the logic | Power comes from the sides, not up through the memory |
+| Kepler Computing patent US 11,152,343 (filed 2019) [60] | A compute die on memory dies, with a cooler on top. The die between them can be a cache | Ring, centre cooling and side power |
+| AMD application US 2025/0157987 (filed 2023) [61] | A cooler on logic, logic on DRAM | Power there comes up through the memory, and there is no SRAM die |
+| Intel patent US 8,547,769 [62] | A higher voltage sent through a 3D stack and stepped down on each layer | Power from the sides |
+| Application US 2024/0162192 [63] | Cache and voltage converters in the die under the cores | HBM below, ring and centre cooling |
+| Tesla application EP 4305937 [64] | A cooling plate with sliding feet that absorb height differences between chips. It may help with our two-height contact problem | Not a stacked structure like ours |
+| UCLA thesis, 2026 [65] | Finds that a GPU on HBM is limited mainly by power delivery, and HBM on a GPU mainly by heat | An analysis, not this structure |
+| Tri-Stack-PIM [66], LaMoSys3.5D [67], ThAME [68] | Recent studies of stacked logic and memory | None has an SRAM die between logic and memory |
+
+**In short, each idea has something close, and some are more than 15 years old.** We did not find one source that combines the ring, the cooler through its centre, the SRAM tier, HBM below and side power. That does not prove there is none.
+
+**What we could not check.** We read only the abstract and roughly the first fifth of the long Google patent. We could not open US 7,592,697 (Intel), US 2023/0095063 on power planes on top of stacked dies, US 2025/0220925 on 3D memory with hybrid bonding, or WO 2013/074484 (Micron). One Google Patents search returned about 1,150 results, and we looked only at the first page. Korean, Chinese and Japanese patents were hardly covered.
 
 ## Sources
 
@@ -345,6 +432,20 @@ Numbers 1 to 23 are in the [long version](madang-long.en.md#sources).
 52. Tom's Hardware, citing IBS. [2 nm chip design cost](https://www.tomshardware.com/news/firm-estimates-a-2nm-chip-now-costs-dollar725-million-to-design)
 53. Epoch AI. [B200 cost breakdown](https://epoch.ai/data-insights/b200-cost-breakdown)
 54. [The Llama 3 Herd of Models, arXiv 2407.21783](https://arxiv.org/abs/2407.21783)
+55. Memorial University of Newfoundland. [Laminar flow friction and heat transfer in non-circular ducts](https://research.library.mun.ca/2485/3/Laminar_Flow_Friction_and_Heat_Transfer_in_Non-.pdf)
+56. Indium Corporation. [SAC305 product data sheet](https://www.indium.com/wp-content/uploads/2025/03/Indalloy256-for-Preforms-PDS-100346-R0-1.pdf)
+57. IBM. [US 7,928,562 B2, segmentation of a die stack for 3D packaging thermal management](https://patents.google.com/patent/US7928562)
+58. Google. [US 2020/0373222 A1, granted as US 11,158,566 B2](https://patents.google.com/patent/US20200373222A1/en)
+59. Georgia Tech and SK hynix (2025). [3D stacked HBM and compute accelerators for LLM](https://www.researchgate.net/publication/396191951_3D_Stacked_HBM_and_Compute_Accelerators_for_LLM_Optimizing_Thermal_Management_and_Power_Delivery_Efficiency)
+60. Kepler Computing. [US 11,152,343](https://patents.justia.com/patent/11152343)
+61. AMD. [US 2025/0157987 A1](https://patents.google.com/patent/US20250157987A1/en)
+62. Intel. [US 8,547,769 B2](https://patents.google.com/patent/US8547769)
+63. [US 2024/0162192 A1](https://patents.justia.com/patent/20240162192)
+64. Tesla. [EP 4305937 A1](https://patents.google.com/patent/EP4305937A1)
+65. C. Lee (2026). [A modeling framework for architecture-level exploration of high-bandwidth memory systems, UCLA thesis](https://escholarship.org/content/qt4q14k7xf/qt4q14k7xf.pdf)
+66. [Tri-Stack-PIM, arXiv 2611.13644](https://arxiv.org/abs/2611.13644)
+67. [LaMoSys3.5D, arXiv 2512.08731](https://arxiv.org/abs/2512.08731)
+68. [ThAME, arXiv 2607.17074](https://arxiv.org/abs/2607.17074)
 
 ## Licence
 
