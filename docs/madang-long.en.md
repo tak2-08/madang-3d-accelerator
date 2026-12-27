@@ -4,6 +4,8 @@
 
 > Place eight compute cores in a square ring and lower a one-piece water block through the empty centre. Stack SRAM under the cores, and HBM under the SRAM.
 
+<sub>Idea, its reasons and part of the research: [tak2](https://github.com/tak2-08) (19, no formal training in this field) · Formulas, text, calculations, drawings and the rest of the research: Claude · † tak2's idea</sub>
+
 **This is a concept proposal.** There is no real chip and no detailed simulation. The temperature and voltage figures come from a simple model with stated assumptions, and the [code](../model/) is included. The companies named here have no connection to this proposal.
 
 **About the name.** In a traditional Korean house, the rooms surround a courtyard called a *madang*. The centre is useful because it is empty. This structure works the same way, so we call it MADANG.
@@ -14,7 +16,7 @@
 
 > "9개 작은 코어 합친 큰 네모 도넛형 코어가 있고, 그 중앙에는 쿨링 블록이, 합친 큰 코어 상단에도 쿨링 블록이, 큰 코어 사이드로는 전력 공급이, 코어 하단에는 sram이 데이터 통로 역할을 해주면서 동시에 hbm을 코어 열기로 보호하며, sram 아래에는 hbm이."
 
-*Translation: "There is a big square donut-shaped core made of 9 small cores combined. A cooling block sits in its centre, and another cooling block sits on top of the combined core. Power comes in from the sides of the big core. Under the core, SRAM acts as the data passage and at the same time protects the HBM from the core's heat. Under the SRAM is the HBM."*
+*Translation: "There is a big square donut-shaped core made of 9 small cores combined. A cooling block sits in its centre, and another cooling block sits on top of the combined core. Power comes in from the sides of the big core. Under the core, SRAM acts as the data passage and at the same time protects the HBM from the core's heat. Under the SRAM is the HBM."*<sup>†</sup>
 
 Everything started from this one sentence. The rest of this post refines it against prior work and calculation. Every change is listed in [section 10](#10-what-changed-from-the-original).
 
@@ -24,6 +26,7 @@ Everything started from this one sentence. The rest of this post refines it agai
 - **Separate paths:** heat leaves through the top and centre, core power enters from the sides, and HBM power and signals use the bottom.
 - **What it gains:** the centre gives heat an exit that does not pass through a core, and side-fed power has less distance to travel.
 - **What it does not gain:** at equal total power, its peak temperature is no lower than that of a full 3×3 layout.
+- **Rough size, cost and performance** are in [section 13](#13-rough-size-cost-and-performance), and the detailed calculations are in the [appendix](madang-appendix.en.md).
 
 ## 2. Why a donut
 
@@ -33,17 +36,32 @@ A 3×3 grid has nine cells. MADANG puts cores in eight and gives the centre one 
 2. **Heat from the lower layers gets a door.** Under a full grid of cores, heat from the SRAM and HBM has to pass through hot cores. An empty centre opens one path that avoids them.
 3. **The water block gets a seat.** A cooler that used to cover only the top can now touch the SRAM tier directly at the centre.
 
-**There is a price.** One compute cell is given up. Cores on opposite sides are farther apart: the average trip grows from 2.0 to 2.29 cells, and signals crossing the hole must travel through the SRAM tier. Small chiplets do improve yield, but they do so with or without a donut.
+**There is a price.** One compute cell is given up. Cores on opposite sides are farther apart: the average trip grows from 2.0 to 2.29 cells, and signals can cut straight across the hole only through the SRAM tier. With that route the average is 2.14. Small chiplets do improve yield, but they do so with or without a donut.
 
 ## 3. Why SRAM between the cores and the HBM
 
-The original idea had two reasons.
+The original idea<sup>†</sup> had two reasons.
 
 **A data passage.** This one holds up as it was. The SRAM prefetches weights from the HBM, serves as a cache shared by the cores, and bridges core-to-core signals across the hole. Refining the design gave it one more job: its edge extends slightly past the cores and becomes the ledge that receives side power.
 
 **Protecting the HBM from heat.** This one needed correcting. The SRAM tier is silicon, which spreads heat well rather than blocking it. The HBM also makes its own heat, and that heat has to leave upward. When we put an insulating layer between SRAM and HBM, the HBM peak rose from 76°C to 119°C.
 
 So the SRAM is not a shield but a **buffer**. If half of each core's power is concentrated in a 3×3 mm spot, the HBM peak is about 2°C lower with the SRAM tier than without it (75.8°C against 77.7°C). That helps, but not by much. The main reason to put SRAM in the middle is data, not heat.
+
+### How much core-to-core delay it removes
+
+![Two routes between cores: A goes round the ring, B crosses under the post in the SRAM tier](../images/07-core-routes.png)
+
+With the centre empty, cores on opposite sides must go round the ring (A), changing dies at every step. A network in the SRAM tier lets them cut across under the post (B)<sup>†</sup>. There are still eight cores. The ninth position is for cooling.
+
+| 8 small dies | Average delay | Opposite edges | Average energy |
+|---|---|---|---|
+| Ring only | 9.6 ns | 16.8 ns | 3.3 pJ/bit |
+| **With the SRAM-tier route** | **6.1 ns** | **7.2 ns** | **2.8 pJ/bit** |
+
+These figures assume no congestion. There is a second effect. If one core reads data from the HBM and leaves it in the SRAM, the other seven need not go to the HBM at all. Sharing out the same weights and summing results across cores both gain from this. When eight cores use the same data, energy falls by about 44%.
+
+**It reduces the delay but does not remove it.** A direct link to a neighbouring core takes 4.2 ns, while writing to the SRAM and reading back takes 10.2 ns, so the direct links stay. Heavy traffic would slow things further. Details are in [appendix A](madang-appendix.en.md).
 
 ## 4. Structure
 
@@ -63,6 +81,7 @@ So the SRAM is not a shield but a **buffer**. If half of each core's power is co
 | 8 | Package base | HBM power and signals enter here |
 | 9 | Water inlet and outlet | |
 | 10, 11 | Parts used only in the options | Underside water plate, water ring around the HBM sides |
+| 12, 13, 14 | Parts used only in the variants | Long die, small die, cooling rim on the ledge |
 
 Every picture comes from [one model](../model/build_model.py). These are concept drawings with greatly exaggerated thickness so the layers can be seen. They are not to scale. We assumed 11×11 mm chiplets.
 
@@ -74,7 +93,7 @@ The SRAM tier is about 36×36 mm, larger than a lithography tool can print in on
 
 In the drawing, **red** is heat leaving through the cores, **blue** is heat leaving through the centre, **amber** is core power, and **green** is HBM power and signals.
 
-The top plate and centre post are made as one part, not two. With no joint between them, there is that much less in the way of the heat. The block does not cool only the cores. **It also partly cools the SRAM and HBM below.**
+The top plate and centre post are made as one part, not two<sup>†</sup>. With no joint between them, there is that much less in the way of the heat. The block does not cool only the cores. **It also partly cools the SRAM and HBM below.**<sup>†</sup>
 
 These results assume 60 W per core, 20 W per HBM stack and 40°C water.
 
@@ -104,13 +123,24 @@ Sending 525 W to the cores and SRAM takes about 11 A at 48 V, or about 88 A at 6
 
 The ledge is thin silicon and would crack easily if it hung in the air. The columns support it, and mold compound fills the space between them. At 90% conversion efficiency, the converters alone add about 58 W of heat. As much of the step-down as possible should happen at the rails, and converters inside the stack should sit where cooling is good.
 
-## 7. Three options
+### What the overhanging edge is good for
+
+![Water block with a rim reaching down to the ledge](../images/09-ledge-rim.png)
+
+HBM4-class stacks measure about 12.8×11 mm, wider than a core in one direction. Laid out as they are, the lower layers stick out about 2.2 mm past the cores on two sides. That space can serve cooling or power<sup>†</sup>.
+
+- **Cooling:** lowering a rim of the water block (14) onto the two wide sides cuts the HBM peak from 68.8°C to 65.1°C. The other two sides are only 1.1 mm wide, so a rim there does almost nothing.
+- **Power:** feeding the cores from just the other two sides raises the voltage drop at 6 V only from 0.12% to 0.30%.
+
+We therefore think the best use is **cooling on the two wide sides and power on the other two** ([appendix C](madang-appendix.en.md)).
+
+## 7. Options
 
 ### 7.1 A water ring around the HBM sides
 
 ![Water ring around the HBM sides](../images/06-option-ring.png)
 
-This option adds a donut-shaped water ring (11) around the sides of the HBM. The SRAM ledge passes over the ring, so core power can still come in from the sides.
+This option adds a donut-shaped water ring (11) around the sides of the HBM<sup>†</sup>. The SRAM ledge passes over the ring, so core power can still come in from the sides.
 
 The effect was small. The HBM peak fell from 67.3°C to 66.5°C, or from 75.8°C to 74.5°C with an ordinary cold plate. The HBM is only about 0.7 mm tall, so its sides add up to about 8% of the bottom area. That is why the base design uses the sides for power instead of cooling. If HBM gets taller, the ring becomes slightly more valuable.
 
@@ -124,7 +154,7 @@ The problem is that it blocks the bottom, where power and signals enter. In prin
 
 ### 7.3 Stacking low-power LPDDR instead of HBM
 
-If heat is the problem, why not switch to low-power DRAM? If memory power falls from 20 W to 10 W per stack, the peak temperature in the memory layer falls from 67°C to 59°C. Memory power is one of the strongest levers we have.
+If heat is the problem, why not switch to low-power DRAM?<sup>†</sup> If memory power falls from 20 W to 10 W per stack, the peak temperature in the memory layer falls from 67°C to 59°C. Memory power is one of the strongest levers we have.
 
 The name LPDDR alone does not solve it, though. One estimate puts the energy per bit of the DRAM itself, without links and wiring, at 4.6 pJ for HBM and 5.0 pJ for LPDDR5X, which is about the same (the figures come from products of different generations) [5]. Much of LPDDR's low power comes from its lower bandwidth. Two things are needed to gain from it.
 
@@ -132,6 +162,28 @@ The name LPDDR alone does not solve it, though. One estimate puts the energy per
 - **Computing inside the memory.** Samsung's LPDDR5X-PIM has 614 GB/s of internal bandwidth, 8 times its external 76.8 GB/s [7]. Moving less data could save energy, but the material we saw gave no power figures.
 
 LPDDR6 is said to be up to 21% more power-efficient than LPDDR5X [8]. That helps, but it is not half. We therefore keep HBM in the base design, where bandwidth matters, and propose **wide stacked LPDDR as a low-power variant for inference**.
+
+### 7.4 A ring of two long dies and two small dies
+
+![Ring made of two long dies and two small dies](../images/08-variant-2plus2.png)
+
+Instead of eight small dies, this variant builds the ring from two long dies (12), each with three cores in a row, and two small dies (13)<sup>†</sup>. The long side is 32.8 mm, so that it fits within the 33 mm a lithography tool can print in one exposure.
+
+| | 8 small dies | 2 long + 2 small |
+|---|---|---|
+| Die yield (0.1 defects per cm²) | 88.6% | 69.7% for the long die |
+| Assembly yield (99% per part) | 81.0% | 84.3% |
+| Average delay, ring only | 9.6 ns | 7.3 ns |
+| Average delay, with the SRAM-tier route | 6.1 ns | 5.7 ns |
+| HBM peak | 67.3°C | 68.4°C |
+
+Communication and assembly improve, and die yield gets worse. If a long die with one faulty core can still be used with that core switched off, it wastes less silicon than the small dies. With the SRAM-tier route, the delay advantage shrinks to about 7%, so **the base design stays with eight small dies**. This variant is the better choice for a simpler design with no network in the SRAM tier ([appendix B](madang-appendix.en.md)).
+
+### 7.5 A memory of our own
+
+HBM was made to sit beside a GPU. What if we designed a memory from scratch to lie right under a compute layer?<sup>†</sup> Our sketch stacks only 4 to 8 thin DRAM layers, moves the base die's functions into the SRAM tier, and sends signals straight out of the top. With the cooling rim added, the memory power allowed at 85°C rises from 37 W to 80 W per stack.
+
+The price is high. There is no standard part to buy, a DRAM maker would have to build it with us, and capacity falls. Others are already trying to attach DRAM directly to logic, such as Samsung with zHBM and Micron with vHBM. So **standard HBM stays the base, and this is a long-term proposal** ([appendix D](madang-appendix.en.md)).
 
 ## 8. Which company's process would fit
 
@@ -142,10 +194,12 @@ This is our own opinion based only on public material, as of 27 December 2026. I
 | Cores | TSMC N2P, later A16 | Samsung SF2P, later SF2Z | N2 entered volume production in Q4 2025. A16 has slipped to 2027 [9]. SF2Z, with backside power, is planned for 2027 [10] |
 | SRAM tier | TSMC N5 or N3 class | Samsung 4 nm class | SRAM gains little from the newest nodes, so we chose an earlier one |
 | Core-to-SRAM bonding | TSMC SoIC | Samsung 3D Cube-H | SoIC has reached a 6 µm pitch [11]. 3D Cube-H reportedly aims to finish development in early 2027 [12] |
-| HBM | SK hynix HBM4/HBM4E | Samsung HBM4 | SK hynix announced the start of 8-high HBM4E mass production on 27 December 2026 [13]. Samsung shipped HBM4 in February 2026 [14]. Micron is ramping HBM4 and sampling HBM4E [15] |
+| HBM | SK hynix HBM4E, run below full speed | Samsung HBM4 | SK hynix announced the start of 8-high HBM4E mass production on 27 December 2026 [13]. Samsung shipped HBM4 in February 2026 [14]. Micron is ramping HBM4 and sampling HBM4E [15] |
 | Assembly | TSMC CoWoS | Samsung's own packaging | CoWoS is in production at 5.5 times the single-exposure size [16] |
 
 **Our suggestion is TSMC with SK hynix.** One foundry could match the cores, SRAM tier, bonding and assembly, and SK hynix has said it uses TSMC logic processes for the base die starting with HBM4 [13]. **The alternative is Samsung.** Its strength is having logic, HBM and packaging in one company. Its weakness is that the key bonding technology is still in development.
+
+**For the memory we pick HBM4E, but with its speed held down.** At full speed the HBM peak is 87°C with HBM4 and 112°C with HBM4E, both above 85°C. Held to 85°C, HBM4 delivers 1.88 TB/s per stack and HBM4E 2.26 TB/s. HBM4E moves more data for the same heat, but it runs at only about 56% of its full speed.
 
 **Intel has the closest shipping example.** Xeon 6+ (Clearwater Forest) places 12 compute tiles made on 18A on top of 3 Intel 3 base tiles that hold the L3 cache [17]. It resembles the upper half of MADANG.
 
@@ -178,7 +232,7 @@ What MADANG adds is a combination: **cores in a ring, a one-piece water block th
 
 ## 11. What we are not sure about
 
-- **We may have set HBM power too low.** We chose 20 W from a published range of 15 to 30 W [22]. HBM4 at full speed may need more. The peak reaches 76°C at 30 W and 100°C at 60 W, which is above the usual 85°C limit for DRAM.
+- **We may have set HBM power too low.** We chose 20 W from a published range of 15 to 30 W [22]. The peak reaches 76°C at 30 W and passes 100°C at 60 W. Recalculated at HBM4 size, HBM4 at full speed reaches 87°C and HBM4E 112°C, above the usual 85°C limit for DRAM. **Not being able to run the newest HBM at full speed is the biggest weakness here.**
 - **Matching heights.** The one-piece block must touch the tops of the cores and the SRAM at the same time. How to absorb differences of tens of micrometres is an open problem.
 - **Thermal expansion.** Copper and silicon expand by different amounts, so stress builds up around the centre post. A cooling block made of silicon is another candidate.
 - **Water problems.** Pressure loss, clogging and leaks in narrow channels need solutions. Cooling the water to 25°C lowers the HBM peak to 52°C, but condensation could form.
@@ -187,7 +241,7 @@ What MADANG adds is a combination: **cores in a ring, a one-piece water block th
 - **Assembly yield.** Attaching 8 chiplets, 4 SRAM pieces and 9 HBM stacks takes 21 bonds. Even at 99% success each, the chance that all succeed is 81%. Assembly could lose what small chiplets gain.
 - **Limits of the model.** It does not compute water flow or complex power maps. Use the numbers to see the direction only.
 
-Three things should be checked first. Does the high-voltage side feed work? Can the block make good contact at two heights? Can HBM4 stay under 85°C at full speed?
+Three things should be checked first. Does the high-voltage side feed work? Can the block make good contact at two heights? Does HBM4E at reduced speed really stay under 85°C?
 
 ## 12. How we calculated
 
@@ -302,8 +356,28 @@ The hand calculation gives 69 mV and the model 59 mV, because in the model some 
 
 ### 12.8 Other notes
 
-- Simply adding the standard's figures for 9 HBM4 stacks gives 18 TB/s. With 36 GB parts, capacity is 324 GB. These are not performance claims
+- Nine 8-high 32 GB HBM4E stacks hold 288 GB. Held to 2.26 TB/s each to stay at 85°C, they add up to about 20 TB/s. These are not performance claims
+- The temperatures above use a 12 mm pitch and 11×11 mm HBM. At HBM4's real size (about 12.8×11 mm), the base design's 67.3°C becomes 68.8°C
 - We also include a [check](../model/sensitivity.txt) that the ordering holds when the assumptions change
+
+## 13. Rough size, cost and performance
+
+**All of this is a paper estimate.** Inputs and working are in [appendix E to G](madang-appendix.en.md) and [`product.py`](../model/product.py).
+
+- **Size:** eight 11×11 mm compute dies (968 mm²), four SRAM pieces (1,296 mm²) and nine HBM4E stacks. The whole stack is about 39.5×35 mm and just over 1 mm tall. We assumed a package of about 75×75 mm.
+- **Cost:** about USD 8,300 to USD 32,600 in parts and assembly per unit, with a middle case of about USD 19,600. HBM is about three quarters of the parts cost. Design and mask costs are not included, and this is not a selling price.
+- **Performance:** 288 GB of memory, 20 TB/s of bandwidth and 6.6 PFLOPS of 8-bit compute at about 1 kW.
+
+| | Bandwidth | FP8 compute | Power | 70B model, generating for 64 users | Reading prompts |
+|---|---|---|---|---|---|
+| **MADANG (paper estimate)** | 20.3 TB/s | 6.6 PF | 1,017 W | 8,025 tokens/s | 23,259 tokens/s |
+| NVIDIA B200 | 8.0 TB/s | 5.0 PF | 1,200 W | 3,156 | 17,705 |
+| NVIDIA Rubin | 22.0 TB/s | 17.5 PF | 2,300 W | 8,680 | 61,969 |
+| AMD MI455X | 23.3 TB/s | 20.1 PF | 2,500 W | 9,193 | 71,282 |
+
+The other chips' figures are public specifications checked on 27 December 2026, except Rubin's power, which was reported by an analyst site. All token rates come from the same formula. None is a measurement.
+
+**This does not mean we win.** Total compute is about a third of the newest chips, and MADANG loses badly at reading long prompts. It looks better in generation per kilowatt, but that sets a paper estimate against products' maximum power, so it can't be taken at face value. There is no software either. The place this structure could aim for is **token generation, where bandwidth matters most**.
 
 ## Sources
 
@@ -331,8 +405,10 @@ The hand calculation gives 69 mV and the model 59 mV, because in the model some 
 22. Electronics Cooling (2026-11). [Thermal management of HBM stacks under direct liquid cooling](https://www.electronics-cooling.com/2026/11/thermal-management-of-high-bandwidth-memory-stacks-in-ai-accelerators-under-direct-liquid-cooling/)
 23. [HBM thermal conductivity, arXiv 2303.06785](https://arxiv.org/abs/2303.06785)
 
+Sources for the delay part of section 3, the edge part of section 6, and sections 7.4, 7.5 and 13 (number 24 onward) are in the [appendix](madang-appendix.en.md#sources).
+
 ## Licence
 
-Text, images and model code are under [CC BY-NC 4.0](../LICENSE). The core idea is by tak2-08. AI helped with the research, calculations, drawings and writing.
+Text, images and model code are under [CC BY-NC 4.0](../LICENSE).
 
 Contact: [dsclub2023@gmail.com](mailto:dsclub2023@gmail.com)

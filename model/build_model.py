@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "images")
 COL = dict(cooler=(0.60, 0.74, 0.86), core=(0.87, 0.42, 0.28), sram=(0.35, 0.66, 0.52), seat=(0.55, 0.88, 0.95),
-           hbm=(0.44, 0.45, 0.72), hbm2=(0.56, 0.57, 0.82), column=(0.90, 0.62, 0.20), rail=(0.95, 0.72, 0.22),
+           hbm=(0.44, 0.45, 0.72), hbm2=(0.56, 0.57, 0.82), column=(0.90, 0.62, 0.20), rail=(0.95, 0.72, 0.22), small=(0.95, 0.62, 0.42),
            water=(0.16, 0.47, 0.86), base=(0.36, 0.42, 0.46), interposer=(0.62, 0.65, 0.66))
 DRAFT = "--draft" in sys.argv
 
@@ -71,6 +71,37 @@ def build(underside=False, ring=False):
         for s in (-1, 1):
             a, b = sorted((s * 17.7, s * 18.6)); add("cooler", a, b, -18.6, 18.6, -.2, 1.7); add("cooler", -17.7, 17.7, a, b, -.2, 1.7)
         add("cooler", -18.6, 18.6, -18.6, 18.6, 1.7, 2.65); add("cooler", -18.6, 18.6, -18.6, 18.6, -1, -.2)
+    return B
+
+def build22():
+    """variant: two long dies + two small dies, HBM4-size stacks, cooler rim on the ledge of the x sides, core power on the y sides"""
+    B = []
+    def box(layer, mat, x0, x1, y0, y1, z0, z1): B.append((layer, mat, (x0, y0, z0), (x1, y1, z1), 0))
+    box("base", "base", -26, 26, -26, 26, 0, 2); box("base", "interposer", -23, 23, -23, 23, 2, 2.6)
+    for s in (-1, 1): a, b = sorted((s * 22.9, s * 25.2)); box("base", "rail", -20, 20, a, b, 2, 3.6)
+    for cx in (-13.3, 0, 13.3):
+        for cy in (-12, 0, 12):
+            for k in range(8): z = 2.8 + k * .62; box("hbm", "hbm" if k % 2 else "hbm2", cx - 6.4, cx + 6.4, cy - 5.5, cy + 5.5, z, z + .56)
+    for s in (-1, 1):
+        a, b = sorted((s * 19.6, s * 20.8))
+        for t in np.arange(-18, 18.1, 3): box("power", "column", t - .6, t + .6, a, b, 2.6, 7.9)
+        for r in (-1, 1): f = lambda q, p, w: sorted((q * p, q * w)); box("sram", "sram", *f(s, .15, 20), *f(r, .15, 21.5), 7.9, 9.3)
+        a, b = sorted((s * 17.8, s * 19.7)); box("sram", "seat", a, b, -17.4, 17.4, 9.3, 9.45); box("cooler", "cooler", a, b, -17.4, 17.4, 9.45, 11.2)
+        a, b = sorted((s * 6.5, s * 17.5)); box("core", "core", a, b, -16.4, 16.4, 9.45, 11.2)
+        a, b = sorted((s * 5.4, s * 16.4)); box("core", "small", -5.5, 5.5, a, b, 9.45, 11.2)
+    box("sram", "seat", -5.3, 5.3, -4.9, 4.9, 9.3, 9.45)
+    c = lambda *p: box("cooler", "cooler", *p); w = lambda *p: box("cooler", "water", *p)
+    c(-5.3, 5.3, -4.9, 4.9, 9.45, 9.95)
+    for s in (-1, 1):
+        a, b = sorted((s * 4.5, s * 5.3)); c(a, b, -4.9, 4.9, 9.95, 12.4); a, b = sorted((s * 4., s * 4.9)); c(-4.5, 4.5, a, b, 9.95, 12.4)
+        a, b = sorted((s * 5.3, s * 21.5)); c(a, b, -21.5, 21.5, 11.2, 12.4); a, b = sorted((s * 4.9, s * 21.5)); c(-5.3, 5.3, a, b, 11.2, 12.4)
+        a, b = sorted((s * 20.7, s * 21.5)); c(-21.5, 21.5, a, b, 12.4, 14.4); c(a, b, -20.7, 20.7, 12.4, 14.4)
+        a, b = sorted((s * 18.5, s * 20.7)); w(-20.7, 20.7, a, b, 12.4, 14.4)
+    e = np.linspace(-20.7, 20.7, 24)
+    for i in range(23):
+        (w if i % 2 else c)(e[i], e[i + 1], -18.5, 18.5, 12.4, 14.4)
+        if 9 <= i <= 13: (w if i % 2 else c)(e[i], e[i + 1], -4., 4., 9.95, 12.4)
+    c(-21.5, 21.5, -21.5, 21.5, 14.4, 15.2)
     return B
 
 LIFT = dict(base=0, hbm=6, power=6, sram=17, core=30, cooler=44)
@@ -263,3 +294,35 @@ if __name__ == "__main__":
     if want(4): section("main", "04-section.png", 960, 8.4)
     if want(5): section("under", "05-option-underside.png", 960, 8.2)
     if want(6): section("ring", "06-option-ring.png", 960, 8.4)
+    def flat(name, H=880):   # plan view of the SRAM tier: the same trip round the ring and under the post
+        im = Image.new("RGB", (W, H), (246, 248, 250)); d = ImageDraw.Draw(im); k = 15.6; c8 = lambda n, m=1: tuple(int(255 * min(1, v * m + (1 - m))) for v in COL[n])
+        for ox, under in ((410, False), (1190, True)):
+            Q = lambda x, y: (ox + x * k, 420 - y * k); R = lambda x, y, a, b, **q: d.rounded_rectangle([*Q(x - a, y + b), *Q(x + a, y - b)], 8, **q)
+            for sx in (-1, 1):
+                for sy in (-1, 1): R(sx * 10.825, sy * 10.825, 10.675, 10.675, fill=c8("sram", .45))
+            for x in (-12, 0, 12):
+                for y in (-12, 0, 12):
+                    if x or y: R(x, y, 5.5, 5.5, fill=c8("core", .85))
+            R(0, 0, 5.5, 5.5, fill=c8("cooler", .8), outline=(41, 120, 219), width=5)
+            if under: arrow(d, [Q(-12, 0), Q(9.6, 0)], (8, 60, 150), 14); d.ellipse([Q(0, 0)[0] - 13, Q(0, 0)[1] - 13, Q(0, 0)[0] + 13, Q(0, 0)[1] + 13], fill=(255, 255, 255), outline=(8, 60, 150), width=5)
+            else: arrow(d, [Q(-12, 0), Q(-12, 12), Q(12, 12), Q(12, 2.4)], RED, 14)
+            for x in (-12, 12): d.ellipse([Q(x, 0)[0] - 17, Q(x, 0)[1] - 17, Q(x, 0)[0] + 17, Q(x, 0)[1] + 17], fill=INK if x < 0 else None, outline=INK, width=5)
+            callout(d, "B" if under else "A", (ox, 60), Q(0, 21.6)); 
+        callout(d, 2, (800, 130), (410 + 16 * k, 420 - 12 * k)); callout(d, 3, (800, 300), (410 + 20.8 * k, 420 - 6.4 * k)); callout(d, 4, (800, 600), (1190 - 3.4 * k, 420 + 3 * k))
+        note(d, W, H); save(im, name)
+    if want(7): flat("07-core-routes.png")
+    if want(8):   # 2+2 variant, cooler off
+        V = [q for q in build22() if q[0] != "cooler"]; H = 1050; im, P = view(V, -58, 38, W, H, (0, 0, 5), 0.0455); d = ImageDraw.Draw(im)
+        callout(d, 12, (1500, 420), P((14, 5, 11.2))); callout(d, 12, (100, 330), P((-15, -3, 11.2))); callout(d, 13, (820, 80), P((0, 13, 11.2))); callout(d, 13, (330, 960), P((-1, -13, 11.2)))
+        callout(d, 4, (1130, 90), P((1, 1, 9.45))); callout(d, 14, (1520, 600), P((18.8, 4, 9.45))); callout(d, 3, (100, 560), P((-19, -20.5, 9.3))); callout(d, 6, (620, 990), P((3, -20.8, 5.5))); callout(d, 5, (1500, 780), P((19.7, -6, 5)))
+        note(d, W, H); save(im, "08-variant-2plus2.png")
+    if want(9):   # section through the rim
+        H = 960; im, P = view(cut_half(build22(), y), -90, 9, W, H, (0, 0, 8.4), 0.0362); d = ImageDraw.Draw(im)
+        for x in (-10, 10): arrow(d, [P((x, y, 10.3)), P((x, y, 12.7))], RED, 16)
+        for s in (-1, 1):
+            arrow(d, [P((s * 18.75, y, 4.6)), P((s * 18.75, y, 11.4))], BLUE, 11); arrow(d, [P((s * 14, y, 5)), P((s * 14, y, 9.9))], RED, 6)
+        arrow(d, [P((0, y, 4.6)), P((0, y, 10.7))], BLUE, 16)
+        for x in (-10, 10): arrow(d, [P((x, y, -1.6)), P((x, y, 3.7))], GRN, 9)
+        low = P((0, y, -4.2))[1]
+        callout(d, 1, (330, 70), P((-16, y, 14.9))); callout(d, 12, (80, P((0, y, 12.2))[1]), P((-15.6, y, 10.6))); callout(d, 3, (80, P((0, y, 8.6))[1]), P((-19.6, y, 8.5))); callout(d, 14, (1520, P((0, y, 11.4))[1]), P((19.4, y, 10.2)))
+        callout(d, 4, (690, low), P((-2.2, y, 9.4))); callout(d, 5, (1130, low), P((12, y, 4))); callout(d, 8, (250, low), P((-21, y, 1))); note(d, W, H); save(im, "09-ledge-rim.png")

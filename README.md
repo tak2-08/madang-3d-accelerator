@@ -1,8 +1,10 @@
 # MADANG: a 3D AI accelerator with an empty centre
 
-**English** | [中文](README.zh.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [**Read the long version**](docs/madang-long.en.md)
+**English** | [中文](README.zh.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [**Read the long version**](docs/madang-long.en.md) | [Appendix](docs/madang-appendix.en.md)
 
 > What if we took the centre core out of an AI chip and lowered a water block into its place?
+
+<sub>Idea, its reasons and part of the research: [tak2](https://github.com/tak2-08) (19, no formal training in this field) · Formulas, text, calculations, drawings and the rest of the research: Claude · † tak2's idea</sub>
 
 ![Cutaway view](images/02-cutaway.png)
 
@@ -14,11 +16,11 @@ Stacking compute cores right on top of memory shortens the data path. But heat g
 
 > "9개 작은 코어 합친 큰 네모 도넛형 코어가 있고, 그 중앙에는 쿨링 블록이, 합친 큰 코어 상단에도 쿨링 블록이, 큰 코어 사이드로는 전력 공급이, 코어 하단에는 sram이 데이터 통로 역할을 해주면서 동시에 hbm을 코어 열기로 보호하며, sram 아래에는 hbm이."
 
-*Translation: "There is a big square donut-shaped core made of 9 small cores combined. A cooling block sits in its centre, and another cooling block sits on top of the combined core. Power comes in from the sides of the big core. Under the core, SRAM acts as the data passage and at the same time protects the HBM from the core's heat. Under the SRAM is the HBM."*
+*Translation: "There is a big square donut-shaped core made of 9 small cores combined. A cooling block sits in its centre, and another cooling block sits on top of the combined core. Power comes in from the sides of the big core. Under the core, SRAM acts as the data passage and at the same time protects the HBM from the core's heat. Under the SRAM is the HBM."*<sup>†</sup>
 
 ## Structure
 
-- **Top and centre (1):** a one-piece T-shaped block with water channels
+- **Top and centre (1):** a one-piece T-shaped block with water channels<sup>†</sup>
 - **Ring (2):** 8 compute chiplets. The centre cell of the 3×3 goes to cooling
 - **Middle (3):** an SRAM tier that serves as data passage, shared cache and the ledge that receives side power
 - **Bottom (5):** 9 HBM stacks
@@ -37,7 +39,7 @@ In exchange, one compute cell is given up, and cores on opposite sides end up sl
 
 ## Why SRAM in between
 
-The first reason is **data**. The SRAM holds data fetched ahead from the HBM and bridges the cores across the hole. The second was **protecting the HBM**, but our calculation showed that SRAM is closer to a buffer that spreads heat than a shield that blocks it. Adding an insulating layer actually made the HBM hotter.
+The first reason is **data**. The SRAM holds data fetched ahead from the HBM and bridges the cores across the hole. In our calculation that route cuts the average core-to-core delay from 9.6 ns to 6.1 ns<sup>†</sup>. The second was **protecting the HBM**, but our calculation showed that SRAM is closer to a buffer that spreads heat than a shield that blocks it. Adding an insulating layer actually made the HBM hotter.
 
 ## How cool does it get
 
@@ -47,28 +49,38 @@ HBM peak temperature under the same conditions (705 W in total, 40°C water):
 |---|---|
 | T block, ordinary cold-plate level | 75.8°C |
 | **T block, microchannels (base design)** | **67.3°C** |
-| Base design + water ring around the HBM sides | 66.5°C |
-| Base design + half the memory power (assumes low-power LPDDR) | 59.0°C |
+| Base design + water ring around the HBM sides<sup>†</sup> | 66.5°C |
+| Base design + half the memory power (assumes low-power LPDDR)<sup>†</sup> | 59.0°C |
 | Base design + underside water cooling | 51.4°C |
 
-The T block cools more than the cores. **It also partly cools the SRAM and HBM below.** The centre HBM runs about 10°C cooler than in a full 3×3. The effect is small right under the cores, though, and at equal total power the peak itself is similar to a full 3×3 (66.3°C).
+The T block cools more than the cores. **It also partly cools the SRAM and HBM below.**<sup>†</sup> The centre HBM runs about 10°C cooler than in a full 3×3. The effect is small right under the cores, though, and at equal total power the peak itself is similar to a full 3×3 (66.3°C).
 
 The equations we solved, the values we put in and a worked example by hand are in [section 12 of the long version](docs/madang-long.en.md#12-how-we-calculated).
 
+## What else we checked
+
+- **Two long dies + two small dies**<sup>†</sup>: building the ring from four pieces improves communication and assembly but lowers die yield. The base design stays with eight small dies.
+- **The overhanging edge**<sup>†</sup>: bringing the water block down onto the two sides that stick out past the cores cools the HBM by about 4°C more. The other two sides are for power.
+- **Memory:** we pick HBM4E, with its speed held down to stay at 85°C. A thin memory made for this position<sup>†</sup> is a long-term proposal.
+
+## Size, cost and performance (paper estimate)
+
+The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and assembly at about USD 8,300 to USD 32,600 (middle case USD 19,600), most of it HBM. Bandwidth, at 20 TB/s, is close to the newest accelerators, but **total compute is about a third of theirs, so it loses badly at reading long prompts.** The job that suits it is token generation. The comparison is in [section 13 of the long version](docs/madang-long.en.md#13-rough-size-cost-and-performance), and the working is in the [appendix](docs/madang-appendix.en.md).
+
 ## Who could make it
 
-This is our own opinion based only on public material, and we have no connection to these companies. We suggest **TSMC** (N2P cores, SoIC bonding, CoWoS assembly) with **SK hynix** HBM. The alternative is **Samsung**, which has logic, HBM and packaging in one company. We have not found a public process that bonds logic and an SRAM tier across several HBM stacks at once.
+This is our own opinion based only on public material, and we have no connection to these companies. We suggest **TSMC** (N2P cores, SoIC bonding, CoWoS assembly) with **SK hynix** HBM4E. The alternative is **Samsung**, which has logic, HBM and packaging in one company. We have not found a public process that bonds logic and an SRAM tier across several HBM stacks at once.
 
 ## What we don't know yet
 
 - Whether the high-voltage side feed and the ledge would hold up in practice
 - Whether a one-piece block can make good contact with cores and SRAM at different heights
-- Whether the HBM stays under 85°C if it uses more than we assumed (20 W per stack). At 60 W it passes 100°C
+- Whether the HBM stays under 85°C if it uses more than we assumed (20 W per stack). HBM4E at full speed reaches 112°C
 
 Putting a compute die on top of DRAM already exists. What MADANG adds is the combination of a ring layout, one-piece cooling that reaches down through the centre, and a side feed reserved for the cores. Prior work, a process comparison, options and sources are in the [long version](docs/madang-long.en.md).
 
 ---
 
-Text, images and code: [CC BY-NC 4.0](LICENSE). The core idea is by tak2-08. AI helped with the research, calculations, drawings and writing.
+Text, images and code: [CC BY-NC 4.0](LICENSE).
 
 Contact: [dsclub2023@gmail.com](mailto:dsclub2023@gmail.com)

@@ -1,0 +1,175 @@
+{
+ "A0 thermal.py base case, repeated": {
+  "hbm": 67.2,
+  "sram": 55.2,
+  "core": 54.2,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "A1 2+2 dies, same HBM": {
+  "hbm": 68.4,
+  "sram": 59.9,
+  "core": 54.2,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "B0 8 dies on HBM4-size stacks": {
+  "hbm": 68.8,
+  "sram": 62.5,
+  "core": 53.9,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "B1 2+2 dies on HBM4-size stacks": {
+  "hbm": 69.4,
+  "sram": 62.8,
+  "core": 54.4,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "C 2+2, cooler rim on the ledge, sides x": {
+  "hbm": 66.0,
+  "sram": 58.6,
+  "core": 53.8,
+  "core_area": 968,
+  "cap_area": 140
+ },
+ "C 2+2, cooler rim on the ledge, sides y": {
+  "hbm": 68.8,
+  "sram": 62.5,
+  "core": 54.0,
+  "core_area": 968,
+  "cap_area": 59
+ },
+ "C 2+2, cooler rim on the ledge, sides xy": {
+  "hbm": 64.4,
+  "sram": 55.9,
+  "core": 53.3,
+  "core_area": 968,
+  "cap_area": 193
+ },
+ "C 8 dies, cooler rim on the ledge, sides x": {
+  "hbm": 65.1,
+  "sram": 56.3,
+  "core": 53.6,
+  "core_area": 968,
+  "cap_area": 140
+ },
+ "D HBM3E full speed, 33 W per stack": {
+  "hbm": 78.0,
+  "sram": 58.0,
+  "core": 56.3,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "D HBM4 full speed, 39 W per stack": {
+  "hbm": 87.1,
+  "sram": 74.7,
+  "core": 58.3,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "D HBM4E full speed, 66 W per stack": {
+  "hbm": 112.0,
+  "sram": 91.2,
+  "core": 64.1,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "D 100 W per stack (HBM5-class projection)": {
+  "hbm": 144.8,
+  "sram": 113.0,
+  "core": 71.9,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "W per stack at 85 C": {
+  "base": 37.1,
+  "rim": 47.0,
+  "thin stack + rim": 80.0
+ },
+ "E standard stack, 20 W": {
+  "hbm": 68.8,
+  "sram": 62.5,
+  "core": 53.9,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "E thin stack, no base die, 20 W": {
+  "hbm": 65.4,
+  "sram": 63.0,
+  "core": 54.2,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "E thin stack + copper column in the centre, 20 W": {
+  "hbm": 67.4,
+  "sram": 64.7,
+  "core": 54.8,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "E standard stack + rim x, 20 W": {
+  "hbm": 65.1,
+  "sram": 56.3,
+  "core": 53.6,
+  "core_area": 968,
+  "cap_area": 140
+ },
+ "E thin stack + rim x, 20 W": {
+  "hbm": 59.1,
+  "sram": 56.2,
+  "core": 53.7,
+  "core_area": 968,
+  "cap_area": 140
+ },
+ "E thin stack + column + rim x, 20 W": {
+  "hbm": 60.1,
+  "sram": 56.9,
+  "core": 54.1,
+  "core_area": 968,
+  "cap_area": 140
+ },
+ "E standard stack, 40 W": {
+  "hbm": 87.8,
+  "sram": 75.1,
+  "core": 58.4,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "E thin stack, no base die, 40 W": {
+  "hbm": 81.1,
+  "sram": 76.3,
+  "core": 59.0,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "E thin stack + copper column in the centre, 40 W": {
+  "hbm": 85.1,
+  "sram": 79.7,
+  "core": 60.2,
+  "core_area": 968,
+  "cap_area": 0
+ },
+ "E standard stack + rim x, 40 W": {
+  "hbm": 79.8,
+  "sram": 62.1,
+  "core": 57.0,
+  "core_area": 968,
+  "cap_area": 140
+ },
+ "E thin stack + rim x, 40 W": {
+  "hbm": 67.7,
+  "sram": 62.0,
+  "core": 57.1,
+  "core_area": 968,
+  "cap_area": 140
+ },
+ "E thin stack + column + rim x, 40 W": {
+  "hbm": 69.9,
+  "sram": 63.4,
+  "core": 58.0,
+  "core_area": 968,
+  "cap_area": 140
+ }
+}
