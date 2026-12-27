@@ -25,7 +25,8 @@ def test_stored_temperatures():
     shown("long", *(f"{case(k)['hbm_max']:.1f}°C" for k in ("W0", "W2", "S1")))
 
 def test_delay():
-    for sram in (False, True): shown("appendix", f"{congestion.Net(sram).delay(1e-6):.1f}ns")
+    for sram in (False, True):
+        for kind in ("readme", "appendix"): shown(kind, f"{congestion.Net(sram).delay(1e-6):.1f}ns")
 
 def test_congestion():
     ring, both, busy = congestion.Net(False), congestion.Net(True), congestion.Net(True, congestion.HBM_MID)
@@ -42,6 +43,7 @@ def test_cost():
 def test_performance():
     gb, bw, pf, w, _ = product.OURS
     shown("appendix", f"{bw:.1f}", f"{pf:.1f}", f"{w:,.0f}", f"{product.step(bw, pf, 1)[2]:.0f}", f"{product.step(bw, pf, 64)[2]:,.0f}")
+    shown("readme", f"{bw:.1f}TB/s", f"{pf:.1f}PFLOPS", f"{w:,.0f}W")
 
 def test_water():
     for zones in (1, 3, 6, 12):

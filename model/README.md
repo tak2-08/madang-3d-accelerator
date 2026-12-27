@@ -15,6 +15,7 @@ Everything in the posts was computed or drawn from these files.
 | `columns.py` | Voltage lost in the power columns, solder joints, shelf and tier at 6 V |
 | `congestion.py` | Queueing delay between cores and the traffic at which the first link fills up |
 | `build_model.py` | Builds the 3D geometry and renders all nine images and the two STL files. `--draft` is faster |
+| `build_video.py` | Renders the 30-second tour on the front page from the same geometry. Needs ffmpeg, takes about an hour. `--quick` makes a small one |
 | `equations.py` | Draws the equations of the long posts (`images/eq/`) |
 
 Needs Python 3 with `numpy`, `scipy`, `pillow`, `numba` and, for the equations, `matplotlib`. [`requirements.txt`](../requirements.txt) lists the versions we used. `python3 -m pytest -q` in the top folder checks that the main numbers in the posts still match the code, in all four languages.

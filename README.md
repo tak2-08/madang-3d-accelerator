@@ -6,11 +6,24 @@
 
 <sub>Idea, its reasons and part of the research: [tak2](https://github.com/tak2-08) (19, no formal training in this field) · Formulas, text, calculations, drawings and the rest of the research: Claude · † tak2's idea</sub>
 
-![Cutaway view](images/02-cutaway.png)
+![30-second animated tour: the layers come apart, the ring of eight cores and its empty centre, the water block coming down, heat and power paths](images/madang-tour.webp)
+
+<sub>30-second tour, drawn from the same 3D model as the pictures below. Not to scale. [Sharper video file (MP4)](images/madang-tour.mp4)</sub>
 
 Stacking compute cores right on top of memory shortens the data path. But heat gets trapped, and power has to pass up through the memory. **MADANG** is a proposal to tackle both problems by arranging eight cores in a square ring and leaving the centre empty. The name comes from the courtyard at the heart of a traditional Korean house.
 
 **This is a concept proposal.** There is no real chip, and the numbers come from a [simple model we share here](model/). The drawings are not to scale.
+
+## Technical summary
+
+These are paper estimates from the [shared model](model/). Nothing has been built or measured.
+
+- **Build:** eight compute chiplets in a ring, a one-piece water block over the top and into the centre, an SRAM tier, and nine HBM4E stacks (288 GB)
+- **Heat:** the hottest point in the HBM is 67.3°C at 705 W with 40°C water, against 75.8°C with an ordinary cold plate. A full 3×3 with the same total power peaks at about the same temperature, but its centre HBM runs about 10°C hotter
+- **Memory:** 19.7 TB/s with the HBM held to 85°C, at about 1,005 W for the whole chip. If the water enters at 40°C and warms up on the way, this falls by about 8%
+- **Compute:** 6.6 PFLOPS (FP8), assuming the power efficiency of today's chips
+- **Power and data paths:** about 29% less voltage drop than a full 3×3, and an average core-to-core delay of 6.1 ns instead of 9.6 ns thanks to the SRAM tier
+- **Main weakness:** total compute is about a third of the newest accelerators, so long prompts are slow. The bonding, the contact at two heights and the water flow have not been tested on real parts
 
 ## tak2's idea
 
@@ -23,6 +36,8 @@ Stacking compute cores right on top of memory shortens the data path. But heat g
 The full [first proposal](docs/original-proposal.en.md) is also here in translation.
 
 ## Structure
+
+![Cutaway view](images/02-cutaway.png)
 
 - **Top and centre (1):** a one-piece T-shaped block with water channels<sup>†</sup>
 - **Ring (2):** 8 compute chiplets. The centre cell of the 3×3 goes to cooling
