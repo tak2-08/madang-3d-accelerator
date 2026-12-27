@@ -1,7 +1,7 @@
 """30-second tour of the structure, from the same geometry as the drawings (build_model.py).
 
 Renders the pictures, then writes the English words on top. Concept only, NOT to scale.
-Run:  python3 build_video.py            (needs numpy, numba, pillow, ffmpeg with libx264 and libwebp, takes about an hour)
+Run:  python3 build_video.py            (needs numpy, numba, pillow, ffmpeg with libx264, takes about an hour)
       python3 build_video.py --quick    (small, 6 frames per second, for a look)
 Writes ../images/madang-tour.mp4 and the smaller .webp shown on the front page.
 """
@@ -114,6 +114,7 @@ if __name__ == "__main__":
                                  "-pix_fmt", "yuv420p", "-movflags", "+faststart", name + ".mp4"], stdin=subprocess.PIPE)
     for i in range(N): s = state(i / FPS); out.stdin.write(compose(Image.open(seen[s]), s, i / FPS).tobytes())
     out.stdin.close(); assert out.wait() == 0
-    subprocess.run(ff + ["-i", name + ".mp4", "-vf", f"fps={min(FPS, 12)},scale=800:-2:flags=lanczos", "-c:v", "libwebp_anim", "-quality", "65", "-compression_level", "5", "-loop", "0", "-an", name + ".webp"], check=True)
+    small = [compose(Image.open(seen[state(i / FPS)]), state(i / FPS), i / FPS).resize((800, 450), Image.LANCZOS) for i in range(0, N, max(1, FPS // 12))]
+    small[0].save(name + ".webp", save_all=True, append_images=small[1:], duration=round(1000 * T / len(small)), loop=0, quality=60, method=4, kmin=17, kmax=18)   # a full picture every 18 keeps old edges from staying behind
     print({x: os.path.getsize(name + x) // 1024 for x in (".mp4", ".webp")}, "KB")
     if not keep: shutil.rmtree(tmp)

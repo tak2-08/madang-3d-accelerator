@@ -8,7 +8,7 @@
 
 ![30 秒结构介绍动画：各层依次分开，八个核心的圆环与留空的中心，水冷块落下，热量与供电的路径](images/madang-tour.webp)
 
-<sub>30 秒结构介绍，与下方图片出自同一个 3D 模型，未按实际比例。[更清晰的视频文件（MP4）](images/madang-tour.mp4)</sub>
+<sub>30 秒结构介绍，与下方图片出自同一个 3D 模型，未按实际比例。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
 把计算核心直接叠在存储器上，数据传输的距离会变短。但热量不易散出，供电也必须穿过存储器才能送上来。**MADANG** 提议把 8 个核心排成方形圆环、中心留空，一起解决这两个问题。名字取自韩屋里被房间环绕的院子（madang）。
 

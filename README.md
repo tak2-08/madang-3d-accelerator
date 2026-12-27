@@ -8,7 +8,7 @@
 
 ![30-second animated tour: the layers come apart, the ring of eight cores and its empty centre, the water block coming down, heat and power paths](images/madang-tour.webp)
 
-<sub>30-second tour, drawn from the same 3D model as the pictures below. Not to scale. [Sharper video file (MP4)](images/madang-tour.mp4)</sub>
+<sub>30-second tour, drawn from the same 3D model as the pictures below. Not to scale. [Download the sharper video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
 Stacking compute cores right on top of memory shortens the data path. But heat gets trapped, and power has to pass up through the memory. **MADANG** is a proposal to tackle both problems by arranging eight cores in a square ring and leaving the centre empty. The name comes from the courtyard at the heart of a traditional Korean house.
 
