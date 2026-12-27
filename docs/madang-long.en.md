@@ -12,13 +12,13 @@
 
 ![Assembled view](../images/01-assembled.png)
 
-## 0. The original idea
+## 0. tak2's idea
 
-> "9개 작은 코어 합친 큰 네모 도넛형 코어가 있고, 그 중앙에는 쿨링 블록이, 합친 큰 코어 상단에도 쿨링 블록이, 큰 코어 사이드로는 전력 공급이, 코어 하단에는 sram이 데이터 통로 역할을 해주면서 동시에 hbm을 코어 열기로 보호하며, sram 아래에는 hbm이."
+> "8개 작은 코어 합친 큰 네모 도넛형 코어가 있고, 그 중앙에는 쿨링 블록이, 합친 큰 코어 상단에도 쿨링 블록이, 큰 코어 사이드로는 전력 공급이, 코어 하단에는 sram이 데이터 통로 역할을 해주면서 동시에 hbm을 코어 열기로 보호하며, sram 아래에는 hbm이."
 
-*Translation: "There is a big square donut-shaped core made of 9 small cores combined. A cooling block sits in its centre, and another cooling block sits on top of the combined core. Power comes in from the sides of the big core. Under the core, SRAM acts as the data passage and at the same time protects the HBM from the core's heat. Under the SRAM is the HBM."*<sup>†</sup>
+*Translation: "There is a big square donut-shaped core made of 8 small cores combined. A cooling block sits in its centre, and another cooling block sits on top of the combined core. Power comes in from the sides of the big core. Under the core, SRAM acts as the data passage and at the same time protects the HBM from the core's heat. Under the SRAM is the HBM."*<sup>†</sup>
 
-Everything started from this one sentence. The rest of this post refines it against prior work and calculation. Every change is listed in [section 10](#10-what-changed-from-the-original).
+Everything started from this one sentence. The rest of this post refines it against prior work and calculation. The refinements are listed in [section 10](#10-what-we-refined).
 
 ## 1. The short answer
 
@@ -40,7 +40,7 @@ A 3×3 grid has nine cells. MADANG puts cores in eight and gives the centre one 
 
 ## 3. Why SRAM between the cores and the HBM
 
-The original idea<sup>†</sup> had two reasons.
+The idea<sup>†</sup> had two reasons.
 
 **A data passage.** This one holds up as it was. The SRAM prefetches weights from the HBM, serves as a cache shared by the cores, and bridges core-to-core signals across the hole. Refining the design gave it one more job: its edge extends slightly past the cores and becomes the ledge that receives side power.
 
@@ -114,7 +114,7 @@ The microchannel performance we assumed (200,000 W per square metre per °C) is 
 
 ## 6. How power gets in
 
-Stacking cores on memory is already being studied, and power is its biggest weakness. Power coming up from below has to pass through the memory, so much of the voltage is lost [2]. The **side power feed** in the original idea is an answer to exactly this problem.
+Stacking cores on memory is already being studied, and power is its biggest weakness. Power coming up from below has to pass through the memory, so much of the voltage is lost [2]. The **side power feed** in the idea is an answer to exactly this problem.
 
 - **Core power comes from the sides.** The side rails take in 48 V and first step it down to about 6 V. The rim columns carry it up to the SRAM ledge, and the final step down happens right under the cores.
 - **HBM power and signals come from below.** The two paths do not overlap, so the large core current does not pass through the HBM.
@@ -220,11 +220,10 @@ The individual parts are not new. These came first.
 
 What MADANG adds is a combination: **cores in a ring, a one-piece water block that reaches through the hole to the SRAM, and sides reserved for core power.** We did not find this exact combination. We do not claim to be first, and we have not searched every patent.
 
-## 10. What changed from the original
+## 10. What we refined
 
-| Original | Change | Reason |
+| Idea | Refined to | Reason |
 |---|---|---|
-| 9 cores | 8 cores and 1 cooling cell at the centre | Emptying the centre of a 3×3 leaves 8 |
 | Cooling blocks at the centre and on top | A one-piece T block with water channels | Removes the joint and carries away more heat |
 | SRAM protects the HBM from heat | A data passage and buffer | Blocking the heat makes the HBM hotter |
 | Power from the sides | High-voltage side feed for the cores only, HBM fed from below | Losses are large at low voltage |
