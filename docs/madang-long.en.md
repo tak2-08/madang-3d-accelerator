@@ -197,53 +197,43 @@ The temperatures and voltages in this post come from [thermal.py](../model/therm
 
 We calculated the state after enough time has passed that temperatures no longer change. At every point, **the heat coming in plus the heat made there equals the heat going out.** Written as a formula, this is the steady heat conduction equation with heat sources.
 
-```math
-\frac{\partial}{\partial x}\left(k_{xy}\frac{\partial T}{\partial x}\right)+\frac{\partial}{\partial y}\left(k_{xy}\frac{\partial T}{\partial y}\right)+\frac{\partial}{\partial z}\left(k_{z}\frac{\partial T}{\partial z}\right)+q=0
-```
+![∂/∂x(k\_xy ∂T/∂x) + ∂/∂y(k\_xy ∂T/∂y) + ∂/∂z(k\_z ∂T/∂z) + q = 0](../images/eq/01-heat-equation.png)
 
-- $`T`$: temperature (°C)
-- $`k_{xy}`$, $`k_z`$: thermal conductivity sideways and vertically (W/mK). A larger value lets heat flow more easily. HBM is a stack of many DRAM layers, so heat flows far less easily in the vertical direction, and we keep the two apart
-- $`q`$: heat made in 1 m³ (W/m³). It is the power of the cores, SRAM and HBM divided by the volume of each
+- <i>T</i>: temperature (°C)
+- <i>k<sub>xy</sub></i>, <i>k<sub>z</sub></i>: thermal conductivity sideways and vertically (W/mK). A larger value lets heat flow more easily. HBM is a stack of many DRAM layers, so heat flows far less easily in the vertical direction, and we keep the two apart
+- <i>q</i>: heat made in 1 m³ (W/m³). It is the power of the cores, SRAM and HBM divided by the volume of each
 
 ### 12.2 Dividing it into small cells
 
 To solve this on a computer, we divided the structure into small cells (the finite volume method). The structure is symmetric left to right and front to back, so we calculated only a quarter of it, 18×18 mm. That is 36×36 cells of 0.5 mm sideways and 18 layers vertically, 23,328 cells in all. The heat flowing between two neighbouring cells is proportional to their temperature difference.
 
-```math
-Q_{ab}=G_{ab}\,(T_a-T_b)
-```
+![Q\_ab = G\_ab (T\_a − T\_b)](../images/eq/02-heat-flow.png)
 
-$`G`$ says how easily heat flows (W/K). For cells side by side we use the harmonic mean of the two conductivities. For cells above and below each other we add the thermal resistance of half of each cell in series.
+<i>G</i> says how easily heat flows (W/K). For cells side by side we use the harmonic mean of the two conductivities. For cells above and below each other we add the thermal resistance of half of each cell in series.
 
-```math
-G_{side}=\frac{2k_ak_b}{k_a+k_b}\,t \qquad G_{up}=\frac{s^2}{\dfrac{t_a}{2k_a}+\dfrac{t_b}{2k_b}}
-```
+![G\_side = 2 k\_a k\_b / (k\_a + k\_b) × t, G\_up = s² / (t\_a/2k\_a + t\_b/2k\_b)](../images/eq/03-conductance.png)
 
-- $`s`$: cell size sideways (0.5 mm)
-- $`t`$: layer thickness. For sideways flow, the area $`s\,t`$ is divided by the distance $`s`$, so only $`t`$ remains
+- <i>s</i>: cell size sideways (0.5 mm)
+- <i>t</i>: layer thickness. For sideways flow, the area <i>s·t</i> is divided by the distance <i>s</i>, so only <i>t</i> remains
 
 ### 12.3 Heat taken away by the water
 
-We did not calculate the water flow itself. Instead, a single number $`h`$ says how much heat the water takes from 1 m² when the surface is 1°C hotter than the water.
+We did not calculate the water flow itself. Instead, a single number <i>h</i> says how much heat the water takes from 1 m² when the surface is 1°C hotter than the water.
 
-```math
-q''=h\,(T_s-T_w) \qquad G_w=\frac{s^2}{\dfrac{1}{h}+\dfrac{t}{2k}}
-```
+![q″ = h (T\_s − T\_w), G\_w = s² / (1/h + t/2k)](../images/eq/04-water.png)
 
-- $`q''`$: heat passing through 1 m² (W/m²)
-- $`T_s`$, $`T_w`$: surface temperature and water temperature
+- <i>q″</i>: heat passing through 1 m² (W/m²)
+- <i>T<sub>s</sub></i>, <i>T<sub>w</sub></i>: surface temperature and water temperature
 
-For the top plate, we applied this formula to the whole top face. For the **centre post** in the base design, water also takes heat from a 0.05 mm copper layer directly above the contact layers (0.06 mm) that sit on the SRAM. We did not draw each channel. Their effect is included in $`h`$, given per unit of base area. With an ordinary cold plate, the post is solid copper. The underside has weak cooling, and no heat leaves through the outer sides.
+For the top plate, we applied this formula to the whole top face. For the **centre post** in the base design, water also takes heat from a 0.05 mm copper layer directly above the contact layers (0.06 mm) that sit on the SRAM. We did not draw each channel. Their effect is included in <i>h</i>, given per unit of base area. With an ordinary cold plate, the post is solid copper. The underside has weak cooling, and no heat leaves through the outer sides.
 
 ### 12.4 Solving and checking
 
 Balancing the heat in every cell gives a system of equations with 23,328 unknowns.
 
-```math
-\sum_{b}G_{ab}(T_a-T_b)+G_w(T_a-T_w)=Q_a \quad\Rightarrow\quad A\,\theta=Q,\quad \theta=T-T_w
-```
+![Σ\_b G\_ab (T\_a − T\_b) + G\_w (T\_a − T\_w) = Q\_a, A θ = Q, θ = T − T\_w](../images/eq/05-system.png)
 
-$`Q_a`$ is the heat made in cell $`a`$, and $`G_w`$ exists only for cells that touch the water or the outside air. We solved it with the conjugate gradient method until the error was one part in a billion. Then we checked two things.
+<i>Q<sub>a</sub></i> is the heat made in cell <i>a</i>, and <i>G<sub>w</sub></i> exists only for cells that touch the water or the outside air. We solved it with the conjugate gradient method until the error was one part in a billion. Then we checked two things.
 
 - **Total heat:** the program stops if the 705 W going in and the heat coming out differ by more than 0.1%
 - **Cell size:** halving the sideways cells to 0.25 mm changed the HBM peak of the base design by only 0.03°C
@@ -298,19 +288,15 @@ The table also shows where to improve. The inside of the HBM (8.5°C) and the co
 
 We used the same method for electricity. A 36×36 mm copper sheet fed from its four sides is divided into 144×144 cells of 0.25 mm.
 
-```math
-\frac{1}{R_s}\left(\frac{\partial^2 V}{\partial x^2}+\frac{\partial^2 V}{\partial y^2}\right)+J=0 \qquad R_s=\frac{\rho}{d}
-```
+![(1/R\_s)(∂²V/∂x² + ∂²V/∂y²) + J = 0, R\_s = ρ/d](../images/eq/06-voltage.png)
 
-- $`V`$: voltage lost between the edge and that point
-- $`J`$: current drawn by the cores per 1 m² (A/m²)
-- $`R_s`$: sheet resistance of the copper. Resistivity $`\rho`$ (1.72×10⁻⁸ Ωm) divided by thickness $`d`$ (20 µm) gives 0.00086 Ω
+- <i>V</i>: voltage lost between the edge and that point
+- <i>J</i>: current drawn by the cores per 1 m² (A/m²)
+- <i>R<sub>s</sub></i>: sheet resistance of the copper. Resistivity <i>ρ</i> (1.72×10⁻⁸ Ωm) divided by thickness <i>d</i> (20 µm) gives 0.00086 Ω
 
 Current goes in and comes back, so we multiply the result by 2. This can also be estimated by hand. One core at 0.75 V draws 60 ÷ 0.75 = 80 A. If that current enters from one side only and is used evenly over a 12×12 mm cell, the drop is as follows.
 
-```math
-2\times\frac{R_s\,I}{2}=2\times\frac{0.00086\times 80}{2}\approx 0.069\ \mathrm{V}
-```
+![2 × R\_s I / 2 = 2 × 0.00086 × 80 / 2 ≈ 0.069 V](../images/eq/07-voltage-example.png)
 
 The hand calculation gives 69 mV and the model 59 mV, because in the model some current also arrives through the copper of neighbouring cells. Column and contact resistance are set to zero, so this is more optimistic than reality.
 
