@@ -8,15 +8,19 @@
 
 ![Cutaway view](images/02-cutaway.png)
 
-Stacking compute cores right on top of memory shortens the data path. But heat gets trapped, and power has to climb through the memory. **MADANG** proposes tackling both problems by arranging eight cores in a square ring and leaving the centre empty. The name comes from the courtyard at the heart of a traditional Korean house.
+Stacking compute cores right on top of memory shortens the data path. But heat gets trapped, and power has to pass up through the memory. **MADANG** is a proposal to tackle both problems by arranging eight cores in a square ring and leaving the centre empty. The name comes from the courtyard at the heart of a traditional Korean house.
 
 **This is a concept proposal.** There is no real chip, and the numbers come from a [simple model we share here](model/). The drawings are not to scale.
 
 ## tak2's idea
 
+> "Eight small cores are combined into one large, square, donut-shaped core. A cooling block sits in its centre, and another sits on top of the combined core. Power is supplied from the sides of the large core. Beneath the core, SRAM serves as a data passage while also protecting the HBM from the core's heat, and beneath the SRAM is the HBM."<sup>†</sup>
+
+**Korean original:**
+
 > "8개 작은 코어 합친 큰 네모 도넛형 코어가 있고, 그 중앙에는 쿨링 블록이, 합친 큰 코어 상단에도 쿨링 블록이, 큰 코어 사이드로는 전력 공급이, 코어 하단에는 sram이 데이터 통로 역할을 해주면서 동시에 hbm을 코어 열기로 보호하며, sram 아래에는 hbm이."
 
-*Translation: "There is a big square donut-shaped core made of 8 small cores combined. A cooling block sits in its centre, and another cooling block sits on top of the combined core. Power comes in from the sides of the big core. Under the core, SRAM acts as the data passage and at the same time protects the HBM from the core's heat. Under the SRAM is the HBM."*<sup>†</sup>
+The full [first proposal](docs/original-proposal.en.md) is also here in translation.
 
 ## Structure
 
@@ -29,19 +33,19 @@ Heat leaves through the top and centre, core power enters from the sides (6, 7),
 
 ![Section: red and blue are heat, amber is core power, green is HBM power and signals](images/04-section.png)
 
-## Why a donut
+## Why a donut shape
 
 1. **Every core touches an outer edge**, so side power does not travel far. The voltage drop was about 29% smaller than in a full 3×3 with the same total power.
-2. **Heat from the lower layers gets an exit.** Some of the SRAM and HBM heat leaves without passing through a hot core.
-3. **The water block gets a seat** where it touches the SRAM directly.
+2. **Heat from the lower layers has another way out.** Some of the SRAM and HBM heat leaves without passing through a hot core.
+3. **The water block has room to reach down** and touch the SRAM directly.
 
-In exchange, one compute cell is given up, and cores on opposite sides end up slightly farther apart.
+The cost is one compute cell, and cores on opposite sides end up slightly farther apart.
 
 ## Why SRAM in between
 
 The first reason is **data**. The SRAM holds data fetched ahead from the HBM and bridges the cores across the hole. In our calculation that route cuts the average core-to-core delay from 9.6 ns to 6.1 ns<sup>†</sup>. The second was **protecting the HBM**, but our calculation showed that SRAM is closer to a buffer that spreads heat than a shield that blocks it. Adding an insulating layer actually made the HBM hotter.
 
-## How cool does it get
+## How much cooler it gets
 
 HBM peak temperature under the same conditions (705 W in total, 40°C water):
 
@@ -57,7 +61,7 @@ The T block cools more than the cores. **It also partly cools the SRAM and HBM b
 
 The equations we solved, the values we put in and a worked example by hand are in [section 12 of the long version](docs/madang-long.en.md#12-how-we-calculated).
 
-## What else we checked
+## What else we studied
 
 - **Two long dies + two small dies**<sup>†</sup>: building the ring from four pieces improves communication and assembly but lowers die yield. The base design stays with eight small dies.
 - **The overhanging edge**<sup>†</sup>: bringing the water block down onto the two sides that stick out past the cores cools the HBM by about 4°C more. The other two sides are for power.
@@ -65,7 +69,7 @@ The equations we solved, the values we put in and a worked example by hand are i
 
 ## Size, cost and performance (paper estimate)
 
-The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and assembly at about USD 8,300 to USD 32,600 (middle case USD 19,600), most of it HBM. Bandwidth, at 20 TB/s, is close to the newest accelerators, but **total compute is about a third of theirs, so it loses badly at reading long prompts.** The job that suits it is token generation. The comparison is in [section 13 of the long version](docs/madang-long.en.md#13-rough-size-cost-and-performance), and the working is in the [appendix](docs/madang-appendix.en.md).
+The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and assembly at about USD 8,300 to USD 32,600 (middle case USD 19,600), most of it HBM. Bandwidth, at 20 TB/s, is close to the newest accelerators, but **total compute is about a third of theirs, so it falls far behind when processing long prompts.** It is best suited to token generation. The comparison is in [section 13 of the long version](docs/madang-long.en.md#13-rough-size-cost-and-performance), and the working is in the [appendix](docs/madang-appendix.en.md).
 
 ## Who could make it
 
@@ -77,7 +81,7 @@ This is our own opinion based only on public material, and we have no connection
 - Whether a one-piece block can make good contact with cores and SRAM at different heights
 - Whether the HBM stays under 85°C if it uses more than we assumed (20 W per stack). HBM4E at full speed reaches 112°C
 
-Putting a compute die on top of DRAM already exists. What MADANG adds is the combination of a ring layout, one-piece cooling that reaches down through the centre, and a side feed reserved for the cores. Prior work, a process comparison, options and sources are in the [long version](docs/madang-long.en.md).
+Chips that put a compute die on top of DRAM already exist. What MADANG adds is the combination of a ring layout, one-piece cooling that reaches down through the centre, and a side feed reserved for the cores. Prior work, a process comparison, options and sources are in the [long version](docs/madang-long.en.md).
 
 ---
 

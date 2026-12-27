@@ -20,7 +20,7 @@ A (red) goes round the ring from core to core. B (blue) crosses under the post i
 | Ring, 8 cores | 64 ÷ 28 = 2.29 |
 | Ring + route under the post | 60 ÷ 28 = 2.14 |
 
-Counted in cells, the gain is small. The larger difference comes from **how many die boundaries a signal crosses**. Round the ring it changes dies at every cell. Within one SRAM piece it does not.
+Counted in cells, the gain is small. What matters more is **how many die boundaries a signal crosses**. Round the ring it changes dies at every cell. Within one SRAM piece it does not.
 
 ### A.2 Inputs
 
@@ -59,7 +59,7 @@ These are times for a single signal with no congestion. Real products are slower
 The SRAM tier has two separate effects.
 
 1. **Routes get shorter.** This is what the table above shows.
-2. **There are fewer trips to the HBM.** When eight cores use the same data, reading it from the HBM eight times costs 27.5 pJ per bit. Reading it once, leaving it in the SRAM and sharing it out costs 15.4 pJ, about 44% less. The wait is also a few to a dozen or so nanoseconds instead of 344.
+2. **There are fewer trips to the HBM.** When eight cores use the same data, reading it from the HBM eight times costs 27.5 pJ per bit. Reading it once, leaving it in the SRAM and sharing it out costs 15.4 pJ, about 44% less. The wait also drops from 344 ns to somewhere between a few and a dozen or so nanoseconds.
 
 | Work | Benefit |
 |---|---|
@@ -71,11 +71,11 @@ The SRAM tier has two separate effects.
 
 ### A.6 Limits
 
-- **SRAM has its own delay.** Sending to a neighbour takes 4.2 ns over a direct link, but 10.2 ns by writing to the SRAM and reading back. **The direct links between neighbouring cores therefore stay.**
+- **SRAM access takes time too.** Sending to a neighbour takes 4.2 ns over a direct link, but 10.2 ns by writing to the SRAM and reading back. **The direct links between neighbouring cores therefore stay.**
 - **Congestion slows it down.** Cores using the same SRAM bank or the centre crossing at once have to queue. This calculation leaves that out.
 - **Shared data must be kept consistent.** Doing it in hardware adds circuits and traffic. Doing it in software adds work for the compiler.
 - **Capacity is about 1.1 GB by our estimate.** It takes the density of AMD's V-Cache [26] and assumes half the area is usable. The weights of a 70B model (about 71 GB) do not fit.
-- **The network makes heat too.** The centre crossing is at least well placed, under the post where cooling is best.
+- **The network produces heat too.** Fortunately, the centre crossing lies under the post, where cooling is best.
 
 In short, the SRAM tier **reduces the delay but does not remove it.**
 
@@ -97,11 +97,11 @@ Yield is estimated as e<sup>−defect density × area</sup>. At 0.1 defects per 
 | 0.10 | 88.6% | 69.7% | 96.4% | 1,093 / 1,308 / 1,021 mm² |
 | 0.20 | 78.5% | 48.6% | 88.2% | 1,233 / 1,793 / 1,126 mm² |
 
-A larger die has a **lower** yield. One study used a defect density of 0.11 for a 5 nm process [32]. The order reverses, however, if a long die with one faulty core can have that core switched off and be sold in a lower grade. AMD, too, enables only 38 of the 40 units on its compute die [35].
+A larger die has a **lower** yield. One study used a defect density of 0.11 for a 5 nm process [32]. The long die comes out ahead, however, if a faulty core can be switched off and the die sold as a lower grade. AMD, too, enables only 38 of the 40 units on its compute die [35].
 
 ### B.2 Assembly yield
 
-The number of attached parts falls from 21 to 17. At 99% each, that is 0.99<sup>21</sup> = 81.0% against 0.99<sup>17</sup> = 84.3%. Bonding a larger area at once can fail more often [33], so giving the long die the same 99% is generous.
+The number of attached parts falls from 21 to 17. At 99% each, that is 0.99<sup>21</sup> = 81.0% against 0.99<sup>17</sup> = 84.3%. Bonding a larger area at once can fail more often [33], so using the same 99% for the long die is optimistic.
 
 ### B.3 Communication, heat and stress
 
@@ -109,7 +109,7 @@ The number of attached parts falls from 21 to 17. At 99% each, that is 0.99<sup>
 - **Heat:** almost the same. On the same HBM the peak is 68.4°C, close to the 67.3°C of eight small dies.
 - **Warping:** a long, thin die bends more easily, and because materials expand by different amounts, the bonds at its ends carry more stress. We did not calculate this.
 - **Power:** a long die has its whole long side on the outer edge, which suits the side feed.
-- **Masks:** two kinds of die need two mask sets. Making the small dies I/O or control dies would give that cost a purpose, but would give up two compute cells.
+- **Masks:** two kinds of die need two mask sets. Using the small dies for I/O or control would make that cost worthwhile, but two compute cells would be lost.
 - **SRAM tier:** the present four pieces still work.
 - **Next-generation tools:** High-NA EUV prints only half the area at once (26×16.5 mm), so the long die does not fit [34].
 
@@ -142,7 +142,7 @@ HBM4-class stacks are about 12.8×11 mm [37], wider than a compute die in one di
 | 2+2, two narrow sides | 68.8°C | 59 mm² |
 | 2+2, all four sides | 64.4°C | 193 mm² |
 
-**The two wide sides are useful, and the two narrow ones hardly matter.** The wide sides alone give 3.7°C. Expressed as the memory power allowed at 85°C, that is a rise from 37.1 W to 47.0 W per stack, or 27%.
+**The two wide sides help, and the two narrow ones make little difference.** The wide sides alone lower the peak by 3.7°C. Expressed as the memory power allowed at 85°C, that is a rise from 37.1 W to 47.0 W per stack, or 27%.
 
 What happens to the voltage drop if power enters only from the other two sides?
 
@@ -156,7 +156,7 @@ At 6 V, using only two sides does little harm. The best use is therefore **cooli
 - **The converters are better kept off the edge.** Stepping down to 0.75 V there would lose 8 to 19%, as the table shows. The final converters belong right under the cores, and the edge suits high-voltage columns and capacitors. The area needed is about 70 mm²: 700 A divided by 10 A per mm² [36].
 - **Other uses:** circuits for external signals, test contacts, and a seal and support for the water block.
 
-## D. HBM generation, and a memory of our own
+## D. HBM generation, and a custom memory
 
 ### D.1 Choosing a generation
 
@@ -173,11 +173,11 @@ HBM3E was calculated on 11×11 mm sites and the others at HBM4 size. We found no
 
 At the usual DRAM limit of 85°C, each stack can use 37.1 W. For that power, HBM4 delivers 1.88 TB/s and HBM4E 2.26 TB/s. With the rim (47.0 W), HBM4E delivers 2.87 TB/s.
 
-**So we pick HBM4E, held to about 56% of its full speed.** It moves more data for the same heat, and it is also the generation where custom base dies begin [39]. SK hynix has started mass production of an 8-high 32 GB part [13]. Nine of them give 288 GB and about 20 TB/s. **Put the other way, this structure cannot run the newest HBM at full speed.** That is the biggest weakness in this proposal.
+**So we pick HBM4E, held to about 56% of its full speed.** It moves more data for the same heat, and it is also the generation where custom base dies begin [39]. SK hynix has started mass production of an 8-high 32 GB part [13]. Nine of them give 288 GB and about 20 TB/s. **In other words, this structure cannot run the newest HBM at full speed.** That is the biggest weakness in this proposal.
 
-### D.2 Starting from scratch
+### D.2 Designing a memory from scratch
 
-Standard HBM was made to sit beside a GPU. If we designed a memory to lie under a compute layer, we would change these things.
+Standard HBM was designed to sit beside a GPU. If we designed a memory to lie under a compute layer, we would change these things.
 
 - **Make it thin:** 4 to 8 layers instead of 12, about 0.3 mm thick
 - **Drop the base die** and move its functions into the SRAM tier
@@ -192,9 +192,9 @@ Standard HBM was made to sit beside a GPU. If we designed a memory to lie under 
 | **Thin custom memory + rim** | **67.7°C** |
 | The same + copper column at the centre | 69.9°C |
 
-The power allowed at 85°C doubles, from 37 W to 80 W. We dropped the copper column because it takes memory space and makes things worse.
+The power allowed at 85°C doubles, from 37 W to 80 W. We dropped the copper column because it takes memory space and raised the temperature.
 
-**The price is high.** There is no standard part to buy, and a DRAM maker would have to build it with us. Fewer layers mean less capacity. Bad dies are hard to find before stacking, and hot DRAM needs refreshing more often.
+**The drawbacks are large.** There is no standard part to buy, and it would have to be developed with a DRAM maker. Fewer layers mean less capacity. Bad dies are hard to find before stacking, and hot DRAM needs refreshing more often.
 
 **Similar efforts already exist.** Samsung's zHBM stacks DRAM directly on the processor and is described with 1 to 4 layers [40][41]. Micron is reported to be preparing vHBM [42], and SK hynix a 3D HBM that sits on logic [43]. d-Matrix has placed a compute die on custom DRAM [48]. In the first three the DRAM is on top. In MADANG, as at d-Matrix, the logic is on top. We do not claim to be first.
 
@@ -227,7 +227,7 @@ This is the **cost of parts and assembly** for one unit. It is not a selling pri
 | Bonding and package | 1,100 | 2,000 | 4,000 |
 | Water block | 150 | 300 | 600 |
 | Power parts, board, test | 480 | 800 | 1,200 |
-| Share of failed assemblies | 827 | 3,724 | 11,263 |
+| Loss from failed assembly | 827 | 3,724 | 11,263 |
 | **Total (8 small dies)** | **8,282** | **19,573** | **32,575** |
 | Total (2+2) | 8,204 | 18,993 | 30,605 |
 
@@ -240,7 +240,7 @@ This is the **cost of parts and assembly** for one unit. It is not a selling pri
 | Success rate per attached part | 99.5 / 99 / 98% | Assumed |
 | Bonding, cooling, test | As in the table | Assumed |
 
-- **Most of the money is HBM.** It is about 73% of the parts cost in the middle case. For comparison, one estimate put the production cost of an NVIDIA B200 at about USD 6,400 [53], though at a time when HBM was much cheaper.
+- **HBM is most of the cost.** It is about 73% of the parts cost in the middle case. For comparison, one estimate put the production cost of an NVIDIA B200 at about USD 6,400 [53], though at a time when HBM was much cheaper.
 - **Failed assembly is expensive.** One bad attachment throws away the costly HBM as well. If the cores and SRAM are bonded and tested before they meet the HBM, the middle case falls to USD 18,179.
 - **2+2 costs almost the same.** It looks about 3% cheaper, but with that early test it comes to USD 18,309 and the advantage disappears.
 
@@ -258,7 +258,7 @@ Code: [`product.py`](../model/product.py)
 
 ### G.2 The numbers side by side
 
-These are public specifications checked on 27 December 2026. **Only our row is a paper estimate. The others are maximum values stated by the makers.** They do not carry the same weight.
+These are public specifications checked on 27 December 2026. **Only our row is a paper estimate. The others are maximum values stated by the makers.** The two are not equally reliable.
 
 | | Memory | Bandwidth | FP8 compute | Power | Bytes per 1,000 operations |
 |---|---|---|---|---|---|
@@ -274,11 +274,11 @@ These are public specifications checked on 27 December 2026. **Only our row is a
 | Rubin | 9.6 TB/s | 7.6 PF |
 | MI455X | 9.3 TB/s | 8.1 PF |
 
-We also wanted to compare by compute area, but the exact areas of Rubin and MI455X are not public. If Rubin's two dies fill the exposure limit (858 mm² × 2), it reaches 10.2 TFLOPS per mm², against 6.8 for MADANG's 968 mm². Power limits us, not area.
+We also wanted to compare by compute area, but the exact areas of Rubin and MI455X are not public. If Rubin's two dies fill the exposure limit (858 mm² × 2), it reaches 10.2 TFLOPS per mm², against 6.8 for MADANG's 968 mm². The limit on MADANG is power, not area.
 
 ### G.3 Running a language model
 
-Take Llama 3.1 70B in 8 bits [54]. The weights are 70.6 GB, and the conversation memory (KV) for one token is 2 × 80 layers × 8 × 128 = 163,840 bytes. One user with 4,096 tokens needs 0.67 GB. We assumed **the same for every chip**: 70% of peak bandwidth and 50% of peak compute.
+Take Llama 3.1 70B in 8 bits [54]. The weights are 70.6 GB, and the KV cache (the memory of the conversation) for one token is 2 × 80 layers × 8 × 128 = 163,840 bytes. One user with 4,096 tokens needs 0.67 GB. We assumed **the same for every chip**: 70% of peak bandwidth and 50% of peak compute.
 
 The time for one step is **whichever is longer, reading the memory or computing**. For MADANG with 64 users at once:
 
@@ -286,7 +286,7 @@ The time for one step is **whichever is longer, reading the memory or computing*
 - Computing: 64 × 2 × 70.6 billion ≈ 9.0 trillion operations. At 50% of 6.6 PFLOPS, that takes 2.8 ms
 - The longer one is 8.0 ms, and 64 tokens come out in that time, so about 8,000 tokens per second
 
-| Tokens per second | 1 user, generating | 64 users, generating | 64 users, per kW | Reading prompts | Reading prompts, per kW |
+| Tokens per second | 1 user, generating | 64 users, generating | 64 users, per kW | Prompt processing | Prompt processing, per kW |
 |---|---|---|---|---|---|
 | **MADANG (paper estimate)** | 200 | 8,025 | 7,892 | 23,259 | 22,872 |
 | B200 | 79 | 3,156 | 2,630 | 17,705 | 14,754 |
@@ -295,14 +295,14 @@ The time for one step is **whichever is longer, reading the memory or computing*
 
 The other chips' figures are not measurements either. They are public specifications put into the same formula.
 
-### G.4 What counts against us
+### G.4 Where MADANG falls short
 
-- **Total compute is about a third of the newest chips.** At reading long prompts, MADANG loses to Rubin and MI455X both in total and per kilowatt.
-- **The lead in generation per kilowatt is not a reliable win.** Our power is a paper estimate, while theirs is a maximum that includes chip-to-chip links and margin.
-- **There is no thermal margin.** These figures have the HBM at exactly 85°C. Any margin comes straight out of bandwidth.
-- **There is no software and no validation.** Real products differ greatly here.
+- **Total compute is about a third of the newest chips.** In processing long prompts, MADANG is behind Rubin and MI455X both in total and per kilowatt.
+- **The lead in generation per kilowatt is not a proven advantage.** Our power is a paper estimate, while theirs is a maximum that includes chip-to-chip links and margin.
+- **There is no thermal margin.** These figures have the HBM at exactly 85°C. Adding margin would cut bandwidth first.
+- **There is no software and no validation.** In real products, these make a large difference to performance.
 
-The place this structure could aim for is therefore not training or long prompts, but **token generation, where bandwidth matters most**.
+The use that suits this structure is therefore not training or long prompts, but **token generation, where bandwidth matters most**.
 
 ## Sources
 
