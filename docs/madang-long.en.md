@@ -65,7 +65,7 @@ With the centre empty, cores on opposite sides must go round the ring (A), chang
 
 These figures assume no congestion. There is a second effect. If one core reads data from the HBM and leaves it in the SRAM, the other seven need not go to the HBM at all. This helps when the same weights go to every core and when results are summed across cores. When eight cores use the same data, energy falls by about 44%.
 
-**It reduces the delay but does not remove it.** A direct link to a neighbouring core takes 4.2 ns, while writing to the SRAM and reading back takes 10.2 ns, so the direct links stay. Heavy traffic would slow things further. Details are in [appendix A](madang-appendix.en.md).
+**It reduces the delay but does not remove it.** Passing a signal to a neighbouring core through the SRAM-tier wiring takes 3.0 ns, less than the 4.2 ns of a direct link. Storing data in the SRAM and reading it back, however, takes 10.2 ns. Direct links are not needed for speed, but we would keep them to share the traffic and as a spare path. Heavy traffic would slow things further. Details are in [appendix A](madang-appendix.en.md).
 
 ## 4. Structure
 
@@ -89,7 +89,7 @@ These figures assume no congestion. There is a second effect. If one core reads 
 
 Every picture comes from [one model](../model/build_model.py). These are concept drawings with greatly exaggerated thickness so the layers can be seen. They are not to scale. We assumed 11×11 mm chiplets.
 
-The SRAM tier is about 36×36 mm, larger than a lithography tool can print in one exposure (about 858 mm²). We therefore split it into four pieces, each with a corner touching the cool seat at the centre. The cores on the four edges bridge neighbouring pieces.
+The SRAM tier is about 39.5×39 mm including the shelf for the power columns, larger than a lithography tool can print in one exposure (about 858 mm²). We therefore split it into four pieces, each with a corner touching the cool seat at the centre. The cores on the four edges bridge neighbouring pieces.
 
 ## 5. Where the heat goes
 
@@ -123,7 +123,7 @@ Stacking cores on memory is already being studied, and power is its biggest weak
 - **Core power comes from the sides.** The side rails take in 48 V and first step it down to about 6 V. The rim columns carry it up to the SRAM ledge, and the final step down happens right under the cores.
 - **HBM power and signals come from below.** The two paths do not overlap, so the large core current does not pass through the HBM.
 
-Sending 525 W to the cores and SRAM takes about 11 A at 48 V, or about 88 A at 6 V. Shared by 52 columns, that is about 1.7 A each. Crossing the tier at 6 V cost about 0.1% of the voltage, while sending 0.75 V directly cost nearly 8%. **Receiving a higher voltage at the sides is a precondition for this structure.**
+Sending 525 W to the cores and SRAM takes about 11 A at 48 V, or about 88 A at 6 V. Shared by 52 columns on four sides, that is about 1.7 A each, or about 3.4 A with columns on two sides only. Crossing the tier at 6 V cost about 0.1% of the voltage, while sending 0.75 V directly cost nearly 8%. **Receiving a higher voltage at the sides is a precondition for this structure.**
 
 The ledge is thin silicon and would crack easily without support underneath. The columns support it, and mold compound fills the space between them. At 90% conversion efficiency, the converters alone add about 58 W of heat. As much of the step-down as possible should happen at the rails, and converters inside the stack should sit where cooling is good.
 
@@ -133,8 +133,8 @@ The ledge is thin silicon and would crack easily without support underneath. The
 
 HBM4-class stacks measure about 12.8×11 mm, wider than a core in one direction. Laid out as they are, the lower layers stick out about 2.2 mm past the cores on two sides. That space can serve cooling or power<sup>†</sup>.
 
-- **Cooling:** lowering a rim of the water block (14) onto the two wide sides cuts the HBM peak from 68.8°C to 65.1°C. The other two sides are only 1.1 mm wide, so a rim there does almost nothing.
-- **Power:** feeding the cores from just the other two sides raises the voltage drop at 6 V only from 0.12% to 0.30%.
+- **Cooling:** lowering a rim of the water block (14) onto the two wide sides cuts the HBM peak from 68.8°C to 65.1°C. On the other two sides the cores and the HBM end at the same line, so there is no edge to cool.
+- **Power:** feeding the cores from just the other two sides raises the voltage drop at 6 V only from 0.12% to 0.30%. The SRAM tier has to extend about 2 mm past the HBM there, so the columns have something to support.
 
 We therefore think the best use is **cooling on the two wide sides and power on the other two** ([appendix C](madang-appendix.en.md)).
 
@@ -185,7 +185,7 @@ Communication and assembly improve, and die yield gets worse. If a long die with
 
 ### 7.5 A custom memory
 
-HBM was designed to sit beside a GPU. What if we designed a memory from scratch to lie right under a compute layer?<sup>†</sup> Our sketch stacks only 4 to 8 thin DRAM layers, moves the base die's functions into the SRAM tier, and sends signals straight out of the top. With the cooling rim added, the memory power allowed at 85°C rises from 37 W to 80 W per stack.
+HBM was designed to sit beside a GPU. What if we designed a memory from scratch to lie right under a compute layer?<sup>†</sup> Our sketch stacks only 4 to 8 thin DRAM layers, moves the base die's functions into the SRAM tier, and sends signals straight out of the top. With the cooling rim added, the memory power allowed at 85°C rises from 36 W to 77 W per stack.
 
 The drawbacks are large. There is no standard part to buy, it would have to be developed with a DRAM maker, and capacity falls. Others are already trying to attach DRAM directly to logic, such as Samsung with zHBM and Micron with vHBM. So **standard HBM stays the base, and this is a long-term proposal** ([appendix D](madang-appendix.en.md)).
 
@@ -203,7 +203,7 @@ This is our own opinion based only on public material, as of 27 December 2026. I
 
 **Our suggestion is TSMC with SK hynix.** One foundry could match the cores, SRAM tier, bonding and assembly, and SK hynix has said it uses TSMC logic processes for the base die starting with HBM4 [13]. **The alternative is Samsung.** Its strength is having logic, HBM and packaging in one company. Its weakness is that the key bonding technology is still in development.
 
-**For the memory we pick HBM4E, but with its speed held down.** At full speed the HBM peak is 87°C with HBM4 and 112°C with HBM4E, both above 85°C. Held to 85°C, HBM4 delivers 1.88 TB/s per stack and HBM4E 2.26 TB/s. HBM4E moves more data for the same heat, but it runs at only about 56% of its full speed.
+**For the memory we pick HBM4E, but with its speed held down.** At full speed the HBM peak is 88°C with HBM4 and 113°C with HBM4E, including the heat of the voltage converters, both above 85°C. Held to 85°C, HBM4 delivers 1.82 TB/s per stack and HBM4E 2.19 TB/s. HBM4E moves more data for the same heat, but it runs at only about 55% of its full speed.
 
 **Intel has the closest shipping example.** Xeon 6+ (Clearwater Forest) places 12 compute tiles made on 18A on top of 3 Intel 3 base tiles that hold the L3 cache [17]. It resembles the upper half of MADANG.
 
@@ -359,22 +359,23 @@ The hand calculation gives 69 mV and the model 59 mV, because in the model some 
 
 ### 12.8 Other notes
 
-- Nine 8-high 32 GB HBM4E stacks hold 288 GB. Held to 2.26 TB/s each to stay at 85°C, they add up to about 20 TB/s. These are not performance claims
+- Nine 8-high 32 GB HBM4E stacks hold 288 GB. Held to 2.19 TB/s each to stay at 85°C, they add up to about 20 TB/s. These are not performance claims
 - The temperatures above use a 12 mm pitch and 11×11 mm HBM. At HBM4's real size (about 12.8×11 mm), the base design's 67.3°C becomes 68.8°C
+- The 58 W lost in voltage conversion is left out of the temperatures in this text unless a sentence says it is included. Added to the SRAM tier right under the cores, it raises 68.8°C to 70.0°C. The bandwidth held to 85°C does include it
 - We also include a [check](../model/sensitivity.txt) that the ordering holds when the assumptions change
 
 ## 13. Rough size, cost and performance
 
 **All of this is a paper estimate.** Inputs and working are in [appendix E to G](madang-appendix.en.md) and [`product.py`](../model/product.py).
 
-- **Size:** eight 11×11 mm compute dies (968 mm²), four SRAM pieces (1,296 mm²) and nine HBM4E stacks. The whole stack is about 39.5×35 mm and just over 1 mm tall. We assumed a package of about 75×75 mm.
-- **Cost:** about USD 8,300 to USD 32,600 in parts and assembly per unit, with a middle case of about USD 19,600. HBM is about three quarters of the parts cost. Design and mask costs are not included, and this is not a selling price.
+- **Size:** eight 11×11 mm compute dies (968 mm²), four SRAM pieces (1,540 mm²) and nine HBM4E stacks. The whole stack is about 39.5×39 mm and about 1.1 mm tall. We assumed a package of about 75×75 mm.
+- **Cost:** about USD 8,400 to USD 33,100 in parts and assembly per unit, with a middle case of about USD 19,800. HBM is about three quarters of the parts cost. Design and mask costs are not included, and this is not a selling price.
 - **Performance:** 288 GB of memory, 20 TB/s of bandwidth and 6.6 PFLOPS of 8-bit compute at about 1 kW.
 
 | | Bandwidth | FP8 compute | Power | 70B model, generating for 64 users | Prompt processing |
 |---|---|---|---|---|---|
-| **MADANG (paper estimate)** | 20.3 TB/s | 6.6 PF | 1,017 W | 8,025 tokens/s | 23,259 tokens/s |
-| NVIDIA B200 | 8.0 TB/s | 5.0 PF | 1,200 W | 3,156 | 17,705 |
+| **MADANG (paper estimate)** | 19.7 TB/s | 6.6 PF | 1,005 W | 7,776 tokens/s | 23,259 tokens/s |
+| NVIDIA B200 (1,200 W version) | 8.0 TB/s | 5.0 PF | 1,200 W | 3,156 | 17,705 |
 | NVIDIA Rubin | 22.0 TB/s | 17.5 PF | 2,300 W | 8,680 | 61,969 |
 | AMD MI455X | 23.3 TB/s | 20.1 PF | 2,500 W | 9,193 | 71,282 |
 

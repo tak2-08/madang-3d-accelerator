@@ -69,7 +69,7 @@ The equations we solved, the values we put in and a worked example by hand are i
 
 ## Size, cost and performance (paper estimate)
 
-The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and assembly at about USD 8,300 to USD 32,600 (middle case USD 19,600), most of it HBM. Bandwidth, at 20 TB/s, is close to the newest accelerators, but **total compute is about a third of theirs, so it falls far behind when processing long prompts.** It is best suited to token generation. The comparison is in [section 13 of the long version](docs/madang-long.en.md#13-rough-size-cost-and-performance), and the working is in the [appendix](docs/madang-appendix.en.md).
+The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and assembly at about USD 8,400 to USD 33,100 (middle case USD 19,800), most of it HBM. Bandwidth, at 20 TB/s, is close to the newest accelerators, but **total compute is about a third of theirs, so it falls far behind when processing long prompts.** It is best suited to token generation. The comparison is in [section 13 of the long version](docs/madang-long.en.md#13-rough-size-cost-and-performance), and the working is in the [appendix](docs/madang-appendix.en.md).
 
 ## Who could make it
 
@@ -79,7 +79,7 @@ This is our own opinion based only on public material, and we have no connection
 
 - Whether the high-voltage side feed and the ledge would hold up in practice
 - Whether a one-piece block can make good contact with cores and SRAM at different heights
-- Whether the HBM stays under 85°C if it uses more than we assumed (20 W per stack). HBM4E at full speed reaches 112°C
+- Whether the HBM stays under 85°C if it uses more than we assumed (20 W per stack). HBM4E at full speed reaches 113°C
 
 Chips that put a compute die on top of DRAM already exist. What MADANG adds is the combination of a ring layout, one-piece cooling that reaches down through the centre, and a side feed reserved for the cores. Prior work, a process comparison, options and sources are in the [long version](docs/madang-long.en.md).
 

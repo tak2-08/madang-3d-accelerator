@@ -2,7 +2,7 @@
 
 Same physics and material values as thermal.py, but with free rectangles, so the layers need not share one outline.
 Quarter model, 0.25 mm cells. Lengths in mm, origin at the package centre.
-Run:  python3 variants.py       (needs numpy, scipy; about two minutes)
+Run:  python3 variants.py       (needs numpy, scipy; about three minutes)
 """
 import json, sys
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
@@ -14,9 +14,9 @@ EIGHT = dict(core=[(6.5, 17.5, 0, 5.5), (0, 5.5, 6.5, 17.5), (6.5, 17.5, 6.5, 17
 # long die: 32.8 x 11 mm along y (drawn as 33.0 on this grid); small die 11 x 11 mm, moved in to the ends of the long one
 TWO2 = dict(core=[(6.5, 17.5, 0, 16.5), (0, 5.5, 5.5, 16.5)], post=(5.5, 4.5))
 
-def solve(fp, lay, w_core=480., w_sram=45., w_hbm=20., hbm_h=t.HBM_H, hbm_kz=7., bond=(0.05e-3, 2.), cap="", column=False,
+def solve(fp, lay, w_core=480., w_sram=45., w_conv=0., w_hbm=20., hbm_h=t.HBM_H, hbm_kz=7., bond=(0.05e-3, 2.), cap="", column=False,
           h=t.H_MICRO, h_bot=t.H_WEAK, wet=True):
-    """w_core, w_sram: total W. w_hbm: W per stack. cap: 'x','y','xy' = cooler rim stepping down to the SRAM ledge on those sides.
+    """w_core, w_sram: total W. w_conv: total W lost in the last voltage converters, in the SRAM tier right under the cores. w_hbm: W per stack. cap: 'x','y','xy' = cooler rim stepping down to the SRAM ledge on those sides.
     column: copper column in place of the centre stack."""
     ex, ey = fp["hx"][-1][1], fp["hy"][-1][1]
     LX, LY = max(ex, 17.5) + .5, max(ey, 17.5) + .5
@@ -38,7 +38,7 @@ def solve(fp, lay, w_core=480., w_sram=45., w_hbm=20., hbm_h=t.HBM_H, hbm_kz=7.,
     for _ in range(6): add(hbm_h / 6, kxy, kz, np.where(HQ, w_hbm * n_st / A(HQ) / hbm_h, 0.), "hbm")
     k = np.full_like(X, bond[1])
     for _ in range(2): add(bond[0] / 2, k, k, 0 * X, "bond")
-    k = np.full_like(X, t.SI); add(1e-4, k, k, np.full_like(X, w_sram / A(np.ones_like(CO)) / 1e-4), "sram")
+    k = np.full_like(X, t.SI); add(1e-4, k, k, w_sram / A(np.ones_like(CO)) / 1e-4 + np.where(CO, w_conv / A(CO) / 1e-4, 0.), "sram")
     put = lambda c, p: np.where(PC, p, np.where(CO, c, M))
     k = put(2., t.TIM); add(1e-5, k, k, 0 * X, "hb")
     for i in range(3):
@@ -77,13 +77,18 @@ if __name__ == "__main__":
     go("B0 8 dies on HBM4-size stacks", NEW, EIGHT); go("B1 2+2 dies on HBM4-size stacks", NEW, TWO2)
     for c in ("x", "y", "xy"): go(f"C 2+2, cooler rim on the ledge, sides {c}", NEW, TWO2, cap=c)
     go("C 8 dies, cooler rim on the ledge, sides x", NEW, EIGHT, cap="x")
+    # sections A to C and E compare structures without the converter loss; D and the 85 C limits include it (58 W at 90 % efficiency)
+    CONV = dict(w_conv=58.)
+    go("B2 8 dies on HBM4-size stacks, with converter loss", NEW, EIGHT, **CONV)
     for g in PJ:
-        w = TBS[g] * 8 * PJ[g]; go(f"D {g} full speed, {w:.0f} W per stack", OLD if g == "HBM3E" else NEW, EIGHT, w_hbm=w)
-    go("D 100 W per stack (HBM5-class projection)", NEW, EIGHT, w_hbm=100.)
-    a, b = solve(NEW, EIGHT, w_hbm=30.)["hbm"], solve(NEW, EIGHT, w_hbm=90.)["hbm"]; lim = 30 + (85 - a) * 60 / (b - a)
-    a, b = solve(NEW, EIGHT, w_hbm=30., cap="x")["hbm"], solve(NEW, EIGHT, w_hbm=90., cap="x")["hbm"]; lim2 = 30 + (85 - a) * 60 / (b - a)
-    res["W per stack at 85 C"] = dict(base=round(lim, 1), rim=round(lim2, 1)); print("W per stack at 85 C:", res["W per stack at 85 C"])
-    for g in ("HBM4", "HBM4E"): print(g, "TB/s at that limit: base %.2f, with rim %.2f" % (lim / 8 / PJ[g], lim2 / 8 / PJ[g]))
+        w = TBS[g] * 8 * PJ[g]; go(f"D {g} full speed, {w:.0f} W per stack", OLD if g == "HBM3E" else NEW, EIGHT, w_hbm=w, **CONV)
+    go("D 100 W per stack (HBM5-class projection)", NEW, EIGHT, w_hbm=100., **CONV)
+    def limit(**k):
+        a, b = (solve(NEW, EIGHT, w_hbm=x, **k)["hbm"] for x in (30., 90.)); return 30 + (85 - a) * 60 / (b - a)
+    L = res["W per stack at 85 C"] = {}
+    for name, k in (("base", CONV), ("rim", dict(cap="x", **CONV)), ("base, converter loss over the whole SRAM tier", dict(w_sram=103.)),
+                    ("base, converter loss in the core layer", dict(w_core=538.)), ("base, no converter loss", {})):
+        L[name] = round(limit(**k), 1); print("W per stack at 85 C,", name, L[name], ", ".join(f"{g} {L[name] / 8 / PJ[g]:.2f} TB/s" for g in ("HBM4", "HBM4E")), flush=True)
     thin = dict(hbm_h=0.30e-3, bond=(0.01e-3, 2.))
     for w in (20., 40.):
         go(f"E standard stack, {w:.0f} W", NEW, EIGHT, w_hbm=w)
@@ -92,6 +97,6 @@ if __name__ == "__main__":
         go(f"E standard stack + rim x, {w:.0f} W", NEW, EIGHT, w_hbm=w, cap="x")
         go(f"E thin stack + rim x, {w:.0f} W", NEW, EIGHT, w_hbm=w, cap="x", **thin)
         go(f"E thin stack + column + rim x, {w:.0f} W", NEW, EIGHT, w_hbm=w * 9 / 8, column=True, cap="x", **thin)
-    a, b = (solve(NEW, EIGHT, w_hbm=x, cap="x", **thin)["hbm"] for x in (30., 90.))
-    res["W per stack at 85 C"]["thin stack + rim"] = round(30 + (85 - a) * 60 / (b - a), 1); print("thin stack + rim, W per stack at 85 C:", res["W per stack at 85 C"]["thin stack + rim"])
+    L["thin stack + rim"] = round(limit(cap="x", **thin, **CONV), 1); print("thin stack + rim, W per stack at 85 C:", L["thin stack + rim"])
+    go("check: base case at its limit", NEW, EIGHT, w_hbm=L["base"], **CONV)
     if "--json" in sys.argv: json.dump(res, open("variants_results.json", "w"), indent=1)

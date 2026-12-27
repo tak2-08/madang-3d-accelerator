@@ -7,7 +7,11 @@ Run:  python3 product.py        (standard library only)
 import math
 
 # ---- sizes (mm, mm2) ----
-CORE, LONG, TILE, HBM = 11 * 11., 32.8 * 11., 18 * 18., 12.8 * 11.      # HBM4-class footprint [s]
+SHELF = 2.0                                 # SRAM tier past the HBM block on the two power sides: 0.5 gap + 1.2 column + 0.3 edge [a]
+STACK = (39.5, 35 + 2 * SHELF)              # outline with that shelf; the HBM block alone is 39.5 x 35
+CORE, LONG, TILE, HBM = 11 * 11., 32.8 * 11., STACK[0] * STACK[1] / 4, 12.8 * 11.   # HBM4-class footprint [s]
+TILE_CACHE = 18 * 18.                       # part of a tile counted as cache, shelf left out
+HEIGHT = 0.775 + 0.1 + 0.15 + 0.05 + 0.01   # HBM, SRAM, cores, two bond layers
 AREA = dict(cores_8=8 * CORE, cores_2p2=2 * LONG + 2 * CORE, sram=4 * TILE, hbm=9 * HBM)
 
 # ---- cost of one unit (USD) ----
@@ -21,7 +25,7 @@ CASES = {   #            N2 wafer [s], N5 wafer [s], defects/cm2, HBM $/GB [s], 
     "middle": dict(n2=33e3, n5=17.5e3, d0=0.10, hbm=40.0, pack=2000, cool=300, test=800,  bond=0.99),
     "high":   dict(n2=36e3, n5=19e3, d0=0.20, hbm=48.0, pack=4000, cool=600, test=1200, bond=0.98),
 }
-GB, TSV = 9 * 32, 1.2                       # nine 8-high 32 GB stacks [s]; +20 % for through-silicon vias [a]
+GB, TSV = 9 * 32, 1.2                       # nine 8-high 32 GB stacks [s]; 40 $/GB = the 5 $/Gb floor for HBM4E [s], 48 is ours [a]; +20 % for through-silicon vias [a]
 def cost(c, two=False, tested_top=False):
     cores = 2 * good_die(LONG, c["n2"], c["d0"]) + 2 * good_die(CORE, c["n2"], c["d0"]) if two else 8 * good_die(CORE, c["n2"], c["d0"])
     sram = 4 * TSV * good_die(TILE, c["n5"], c["d0"]); hbm = GB * c["hbm"]; n = 4 if two else 8
@@ -33,15 +37,15 @@ def cost(c, two=False, tested_top=False):
 
 # ---- performance ----
 # name: memory GB, TB/s, dense FP8 PF, W, memory pJ/bit (ours: derived from makers' relative claims)
-CHIPS = {
+CHIPS = {                                   # B200: the 1,200 W version (the HGX B200 board lists 4.5 PF per GPU); Rubin: NVIDIA's per-GPU values
     "B200":   (192, 8.0, 5.0, 1200, 3.44),
     "Rubin":  (288, 22.0, 17.5, 2300, 2.46),
     "MI455X": (432, 23.3, 20.13, 2500, 2.46),
 }
 def rest_eff(k):                            # PF per W of everything except memory
     _, bw, pf, w, pj = CHIPS[k]; return pf / (w - bw * 8 * pj)
-W_CORE, W_SRAM, W_CONV, W_IO = 480., 45., 58., 100.                     # last one: external links and margin [a], not in the heat model
-W_STACK, BW_STACK = 37.1, 2.26              # variants.py: HBM4E held at 85 C
+W_CORE, W_SRAM, W_CONV, W_IO = 480., 45., 58., 100.                     # last one: external links and margin [a], outside the stack, not in the heat model
+W_STACK, BW_STACK = 35.8, 2.19              # variants.py: HBM4E held at 85 C, converter loss right under the cores
 eff = (rest_eff("Rubin") + rest_eff("MI455X")) / 2
 rest = W_CORE + W_SRAM + W_CONV + W_IO
 OURS = (GB, 9 * BW_STACK, eff * rest, rest + 9 * W_STACK, 2.05)
@@ -56,13 +60,14 @@ def step(bw, pf, batch):
 def prompt(pf): return pf * 1e15 * EC / (2 * PARAM)
 
 if __name__ == "__main__":
-    print({k: round(v) for k, v in AREA.items()})
+    print({k: round(v) for k, v in AREA.items()}, f"stack {STACK[0]} x {STACK[1]} mm, {HEIGHT:.3f} mm tall")
+    print(f"with a shelf on all four sides: SRAM tier {(39.5 + 2 * SHELF) * STACK[1]:.0f} mm2")
     print(f"dies per wafer: core {dies_per_wafer(CORE):.0f}, long {dies_per_wafer(LONG):.0f}, SRAM tile {dies_per_wafer(TILE):.0f}")
     for two in (False, True):
         for k, c in CASES.items(): print("2+2" if two else "8  ", k, {a: round(b) for a, b in cost(c, two).items()})
     for two in (False, True): print("middle, top half tested first", "2+2" if two else "8", round(cost(CASES["middle"], two, True)["total"]))
     print(f"non-memory efficiency TF/W: " + ", ".join(f"{k} {rest_eff(k)*1e3:.1f}" for k in CHIPS) + f"; low case {LOW:.1f} PF")
-    print(f"area ceiling at Rubin density (two full fields): {17.5 / (2 * 858) * 968:.1f} PF; SRAM {4*TILE*1.78*.5/1024:.2f} GB")
+    print(f"area ceiling at Rubin density (two full fields): {17.5 / (2 * 858) * 968:.1f} PF; SRAM {4*TILE_CACHE*1.78*.5/1024:.2f} GB")
     for k, (gb, bw, pf, w, _) in {"MADANG (paper estimate)": OURS, **CHIPS}.items():
         a, b = step(bw, pf, 1), step(bw, pf, 64)
         print(f"{k:24s} {gb} GB {bw:.1f} TB/s {pf:.1f} PF {w:.0f} W | bytes per 1000 ops {bw/pf:.2f} | per kW {bw/w*1e3:.1f} TB/s {pf/w*1e3:.1f} PF | "

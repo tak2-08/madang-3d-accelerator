@@ -67,14 +67,15 @@ The SRAM tier has two separate effects.
 | Summing the cores' partial results (all-reduce) | Large: a language model does this twice per layer for every token [31] |
 | Several cores reading a shared KV cache | Some, but only for the part that fits in the SRAM |
 | Each core streaming different data from the HBM | Almost none: HBM bandwidth decides |
-| Small signals between neighbours | None, or a loss (see below) |
+| Small signals between neighbours | A little if they only pass through the SRAM-tier wiring, a loss if they are stored in the SRAM (see below) |
 
 ### A.6 Limits
 
-- **SRAM access takes time too.** Sending to a neighbour takes 4.2 ns over a direct link, but 10.2 ns by writing to the SRAM and reading back. **The direct links between neighbouring cores therefore stay.**
+- **SRAM access takes time too.** Writing data to the SRAM for a neighbour to read back takes 10.2 ns, against 4.2 ns over a direct link.
+- **Passing through without storing is faster than a direct link.** Using only the SRAM-tier wiring takes 2.2 + 0.8 for going down and up = 3.0 ns. The 6.11 ns average above uses this value. Direct links are therefore not needed for speed. We would still keep them as a second path, to spread the traffic and to have a spare if one path fails. We did not calculate that benefit, because this model leaves out congestion.
 - **Congestion slows it down.** Cores using the same SRAM bank or the centre crossing at once have to queue. This calculation leaves that out.
 - **Shared data must be kept consistent.** Doing it in hardware adds circuits and traffic. Doing it in software adds work for the compiler.
-- **Capacity is about 1.1 GB by our estimate.** It takes the density of AMD's V-Cache [26] and assumes half the area is usable. The weights of a 70B model (about 71 GB) do not fit.
+- **Capacity is about 1.1 GB by our estimate.** It takes the density of AMD's V-Cache [26] and assumes half the area is usable, not counting the shelf for the power columns. The weights of a 70B model (about 71 GB) do not fit.
 - **The network produces heat too.** Fortunately, the centre crossing lies under the post, where cooling is best.
 
 In short, the SRAM tier **reduces the delay but does not remove it.**
@@ -131,7 +132,7 @@ Code: [`variants.py`](../model/variants.py), [`power.py`](../model/power.py)
 
 ![Water block with a rim reaching down to the ledge](../images/09-ledge-rim.png)
 
-HBM4-class stacks are about 12.8×11 mm [37], wider than a compute die in one direction. Laid out as they are, the lower layers measure about 39.5×35 mm and stick out past the cores by about 2.2 mm on two sides and 1.1 mm on the other two. We lowered a rim of the water block (14) onto the SRAM there. The HBM runs at 20 W per stack.
+HBM4-class stacks are about 12.8×11 mm [37], wider than a compute die in one direction. Laid out as they are, the lower layers measure about 39.5×35 mm and stick out about 2.2 mm past the cores on two sides. On the other two, the eight small dies are also 35 mm long, so nothing sticks out. The long dies of 2+2 are shorter (32.8 mm), which leaves about 1.1 mm there. We lowered a rim of the water block (14) onto the SRAM there. The HBM runs at 20 W per stack.
 
 | Case | HBM peak | Contact area |
 |---|---|---|
@@ -142,7 +143,7 @@ HBM4-class stacks are about 12.8×11 mm [37], wider than a compute die in one di
 | 2+2, two narrow sides | 68.8°C | 59 mm² |
 | 2+2, all four sides | 64.4°C | 193 mm² |
 
-**The two wide sides help, and the two narrow ones make little difference.** The wide sides alone lower the peak by 3.7°C. Expressed as the memory power allowed at 85°C, that is a rise from 37.1 W to 47.0 W per stack, or 27%.
+**The two wide sides help, and the two narrow ones of 2+2 make little difference.** The wide sides alone lower the peak by 3.7°C. Expressed as the memory power allowed at 85°C (with the converter heat of section D.1 included), that is a rise from 35.8 W to 45.0 W per stack, or 26%.
 
 What happens to the voltage drop if power enters only from the other two sides?
 
@@ -153,6 +154,8 @@ What happens to the voltage drop if power enters only from the other two sides?
 
 At 6 V, using only two sides does little harm. The best use is therefore **cooling on the two wide sides and power on the other two**.
 
+**The power sides need a shelf, though.** The columns rise beside the HBM, so the SRAM tier has to reach out past the HBM block, not just past the cores. Allowing 0.5 mm for a gap, 1.2 mm for the column and 0.3 mm for the edge, we need **about 2 mm** on each of the two sides (assumed). The sizes and costs below include it.
+
 - **The converters are better kept off the edge.** Stepping down to 0.75 V there would lose 8 to 19%, as the table shows. The final converters belong right under the cores, and the edge suits high-voltage columns and capacitors. The area needed is about 70 mm²: 700 A divided by 10 A per mm² [36].
 - **Other uses:** circuits for external signals, test contacts, and a seal and support for the water block.
 
@@ -160,20 +163,22 @@ At 6 V, using only two sides does little harm. The best use is therefore **cooli
 
 ### D.1 Choosing a generation
 
-We put each stack's power at full speed into the model. Power is bandwidth × energy per bit × 8. For HBM4E, 4.0 TB/s × 2.05 pJ × 8 ≈ 66 W.
+We put each stack's power at full speed into the model. Unlike the tables in section C, this one also includes the 58 W lost in voltage conversion, placed in the SRAM tier right under the cores. That alone raises the base case at 20 W per stack from 68.8°C to 70.0°C. Power is bandwidth × energy per bit × 8. For HBM4E, 4.0 TB/s × 2.05 pJ × 8 ≈ 66 W.
 
 | Generation | Bandwidth per stack | Energy per bit | Power per stack | HBM peak |
 |---|---|---|---|---|
-| HBM3E | 1.2 TB/s | 3.44 pJ, sourced [30] | 33 W | 78.0°C |
-| HBM4 | 2.0 TB/s | 2.46 pJ, estimated from the maker's ratio [37] | 39 W | 87.1°C |
-| HBM4E | 4.0 TB/s | 2.05 pJ, estimated from the maker's ratio [13] | 66 W | 112.0°C |
-| HBM5 class | about 4 TB/s | Projection [38] | 100 W | 144.8°C |
+| HBM3E | 1.2 TB/s | 3.44 pJ, sourced [30] | 33 W | 79.5°C |
+| HBM4 | 2.0 TB/s | 2.46 pJ, estimated from the maker's ratio [37] | 39 W | 88.3°C |
+| HBM4E | 4.0 TB/s | 2.05 pJ, estimated from the maker's ratio [13] | 66 W | 113.2°C |
+| HBM5 class | about 4 TB/s | Projection [38] | 100 W | 146.0°C |
 
 HBM3E was calculated on 11×11 mm sites and the others at HBM4 size. We found no published HBM5 standard, so those values are a projection by KAIST.
 
-At the usual DRAM limit of 85°C, each stack can use 37.1 W. For that power, HBM4 delivers 1.88 TB/s and HBM4E 2.26 TB/s. With the rim (47.0 W), HBM4E delivers 2.87 TB/s.
+At the usual DRAM limit of 85°C, each stack can use 35.8 W. For that power, HBM4 delivers 1.82 TB/s and HBM4E 2.19 TB/s. With the rim (45.0 W), HBM4E delivers 2.75 TB/s.
 
-**So we pick HBM4E, held to about 56% of its full speed.** It moves more data for the same heat, and it is also the generation where custom base dies begin [39]. SK hynix has started mass production of an 8-high 32 GB part [13]. Nine of them give 288 GB and about 20 TB/s. **In other words, this structure cannot run the newest HBM at full speed.** That is the biggest weakness in this proposal.
+The limit depends on where the converter heat is released. Spread evenly over the whole SRAM tier, it is 33.9 W (2.07 TB/s). In the core layer, it is 36.1 W (2.20 TB/s).
+
+**So we pick HBM4E, held to about 55% of its full speed.** It moves more data for the same heat, and it is also the generation where custom base dies begin [39]. SK hynix has started mass production of an 8-high 32 GB part [13]. Nine of them give 288 GB and about 20 TB/s. **In other words, this structure cannot run the newest HBM at full speed.** That is the biggest weakness in this proposal.
 
 ### D.2 Designing a memory from scratch
 
@@ -184,7 +189,7 @@ Standard HBM was designed to sit beside a GPU. If we designed a memory to lie un
 - **Connect upward:** signals leave through hybrid bonds on the top face, not the bottom
 - **Cool the edge too:** use the rim from section C
 
-| At 40 W per stack | HBM peak |
+| At 40 W per stack, without converter heat | HBM peak |
 |---|---|
 | Standard stack | 87.8°C |
 | Standard stack + rim | 79.8°C |
@@ -192,7 +197,7 @@ Standard HBM was designed to sit beside a GPU. If we designed a memory to lie un
 | **Thin custom memory + rim** | **67.7°C** |
 | The same + copper column at the centre | 69.9°C |
 
-The power allowed at 85°C doubles, from 37 W to 80 W. We dropped the copper column because it takes memory space and raised the temperature.
+With the converter heat included, the power allowed at 85°C roughly doubles, from 35.8 W to 76.8 W. We dropped the copper column because it takes memory space and raised the temperature.
 
 **The drawbacks are large.** There is no standard part to buy, and it would have to be developed with a DRAM maker. Fewer layers mean less capacity. Bad dies are hard to find before stacking, and hot DRAM needs refreshing more often.
 
@@ -203,46 +208,47 @@ The power allowed at 85°C doubles, from 37 W to 80 W. We dropped the copper col
 | Part | Base design (8 small dies) | 2+2 |
 |---|---|---|
 | Compute dies | Eight 11×11 mm, 968 mm² in total | Two 32.8×11 mm + two 11×11 mm, 964 mm² in total |
-| SRAM tier | Four 18×18 mm pieces, 1,296 mm² in total | Same |
+| SRAM tier | Four pieces of about 19.8×19.5 mm, 1,540 mm² in total | Same |
 | HBM4E | Nine of about 12.8×11 mm, 1,267 mm² in total | Same |
-| Outline of the stack | About 39.5×35 mm | Same |
-| Height of the stack (assumed) | About 1.05 mm: HBM 0.775 + SRAM 0.1 + cores 0.15 + bonds | Same |
+| Outline of the stack | About 39.5×39 mm (HBM block 39.5×35 mm + a 2 mm shelf on two sides) | Same |
+| Height of the stack (assumed) | About 1.1 mm: HBM 0.775 + SRAM 0.1 + cores 0.15 + bonds 0.06 | Same |
 | Substrates (assumed) | Interposer about 50×46 mm, package about 75×75 mm | Same |
 | Height with the water block (assumed) | About 10 mm | Same |
 | Attached parts | 21 | 17 |
 
-The SRAM pieces are for a 36×36 mm tier. Stretched to match HBM4, they total about 1,380 mm², and the cost below rises slightly.
+This size assumes core power on two sides. With columns and shelves on all four sides, as in the drawings, the SRAM tier would be about 1,700 mm². The drawings are not to scale, so their shelf looks wider than 2 mm. The temperature model leaves the shelf out.
 
 ## F. Cost
 
 Code: [`product.py`](../model/product.py)
 
-This is the **cost of parts and assembly** for one unit. It is not a selling price, and it leaves out design and masks. One 300 mm wafer yields 514 small dies, 159 long dies or 179 SRAM pieces before defects.
+This is the **cost of parts and assembly** for one unit. It is not a selling price, and it leaves out design and masks. One 300 mm wafer yields 514 small dies, 159 long dies or 148 SRAM pieces before defects.
 
 | Item (US dollars) | Low | Middle | High |
 |---|---|---|---|
 | Compute dies | 496 | 580 | 714 |
-| SRAM tier | 505 | 649 | 974 |
+| SRAM tier | 630 | 835 | 1,332 |
 | HBM, 288 GB | 4,723 | 11,520 | 13,824 |
 | Bonding and package | 1,100 | 2,000 | 4,000 |
 | Water block | 150 | 300 | 600 |
 | Power parts, board, test | 480 | 800 | 1,200 |
-| Loss from failed assembly | 827 | 3,724 | 11,263 |
-| **Total (8 small dies)** | **8,282** | **19,573** | **32,575** |
-| Total (2+2) | 8,204 | 18,993 | 30,605 |
+| Loss from failed assembly | 841 | 3,768 | 11,452 |
+| **Total (8 small dies)** | **8,420** | **19,803** | **33,122** |
+| Total (2+2) | 8,340 | 19,213 | 31,110 |
 
 | Input | Low / middle / high | Basis |
 |---|---|---|
 | One N2 wafer | USD 30,000 / USD 33,000 / USD 36,000 | Low value reported [49], the rest assumed |
 | One N5 wafer | USD 16,000 / USD 17,500 / USD 19,000 | Low value reported [49], the rest assumed |
 | Defects per cm² | 0.05 / 0.10 / 0.20 | Assumed |
-| HBM, per GB | USD 16.4 / USD 40 / USD 48 | TrendForce outlook for HBM4 in 2026 and HBM4E in 2027 [51] |
+| HBM, per GB | USD 16.4 / USD 40 / USD 48 | Low: HBM4 in 2026. Middle: the floor of the HBM4E outlook (above USD 5 per Gb), both TrendForce [51]. High: assumed |
+| Extra cost of through-silicon vias in the SRAM tier | 20% in all three cases | Assumed |
 | Success rate per attached part | 99.5 / 99 / 98% | Assumed |
 | Bonding, cooling, test | As in the table | Assumed |
 
-- **HBM is most of the cost.** It is about 73% of the parts cost in the middle case. For comparison, one estimate put the production cost of an NVIDIA B200 at about USD 6,400 [53], though at a time when HBM was much cheaper.
-- **Failed assembly is expensive.** One bad attachment throws away the costly HBM as well. If the cores and SRAM are bonded and tested before they meet the HBM, the middle case falls to USD 18,179.
-- **2+2 costs almost the same.** It looks about 3% cheaper, but with that early test it comes to USD 18,309 and the advantage disappears.
+- **HBM is most of the cost.** It is about 72% of the parts cost in the middle case. For comparison, one estimate put the production cost of an NVIDIA B200 at about USD 6,400 [53], though at a time when HBM was much cheaper.
+- **Failed assembly is expensive.** One bad attachment throws away the costly HBM as well. If the cores and SRAM are bonded and tested before they meet the HBM, the middle case falls to USD 18,408.
+- **2+2 costs almost the same.** It looks about 3% cheaper, but with that early test it comes to USD 18,529 and the advantage disappears.
 
 One-off costs are separate. Designing a 2 nm-class chip from scratch was once estimated at about USD 725 million [52]. A mask set costs about USD 15 million at N3 [50] and should cost more at N2. The 2+2 layout needs one more compute mask set.
 
@@ -252,24 +258,24 @@ Code: [`product.py`](../model/product.py)
 
 ### G.1 How we estimated it
 
-- **Power:** cores 480 W + SRAM 45 W + conversion loss 58 W + external links and margin 100 W (assumed) + HBM 334 W (37.1 W × 9) = **1,017 W**. The heat of conversion and external links is not in the temperature model.
+- **Power:** cores 480 W + SRAM 45 W + conversion loss 58 W + external links and margin 100 W (assumed) + HBM 322 W (35.8 W × 9) = **1,005 W**. The 35.8 W limit includes the heat of the conversion loss. The external links are assumed to sit outside the stack, so their 100 W is not in the temperature model. Placing them inside the stack would lower the limit further.
 - **Compute:** we took the compute per watt of non-memory power from public products, in 8-bit floating point (FP8): 5.1 TFLOPS/W for B200, 9.4 for Rubin and 9.9 for MI455X. The mean of the last two, times our power, gives **6.6 PFLOPS**. At B200's level it would be only 3.5 PFLOPS.
-- **Bandwidth:** 2.26 TB/s × 9 = **20.3 TB/s**.
+- **Bandwidth:** 2.19 TB/s × 9 = **19.7 TB/s**. Depending on where the converters sit, it ranges from 18.6 to 19.8 TB/s.
 
 ### G.2 The numbers side by side
 
-These are public specifications checked on 27 December 2026. **Only our row is a paper estimate. The others are maximum values stated by the makers.** The two are not equally reliable.
+These are public specifications checked on 27 December 2026. **Only our row is a paper estimate. The others are maximum values stated by the makers.** The two are not equally reliable. The B200 row is the version that draws up to 1,200 W. On the HGX B200 board, NVIDIA lists 4.5 PF per GPU [44]. The Rubin row uses NVIDIA's per-GPU figures. The system total for HGX Rubin NVL8 on the same page works out to about 16.3 PF and 16.3 TB/s per GPU.
 
 | | Memory | Bandwidth | FP8 compute | Power | Bytes per 1,000 operations |
 |---|---|---|---|---|---|
-| **MADANG (paper estimate)** | 288 GB | 20.3 TB/s | 6.6 PF | 1,017 W | 3.10 |
-| NVIDIA B200 [45] | 192 GB | 8.0 TB/s | 5.0 PF | 1,200 W | 1.60 |
+| **MADANG (paper estimate)** | 288 GB | 19.7 TB/s | 6.6 PF | 1,005 W | 3.00 |
+| NVIDIA B200, 1,200 W version [45] | 192 GB | 8.0 TB/s | 5.0 PF | 1,200 W | 1.60 |
 | NVIDIA Rubin [44] | 288 GB | 22.0 TB/s | 17.5 PF | 2,300 W (reported by an analyst site [46]) | 1.26 |
 | AMD MI455X [47] | 432 GB | 23.3 TB/s | 20.1 PF | 2,500 W | 1.16 |
 
 | Scaled to 1 kW | Bandwidth | FP8 compute |
 |---|---|---|
-| **MADANG (paper estimate)** | 20.0 TB/s | 6.5 PF |
+| **MADANG (paper estimate)** | 19.6 TB/s | 6.5 PF |
 | B200 | 6.7 TB/s | 4.2 PF |
 | Rubin | 9.6 TB/s | 7.6 PF |
 | MI455X | 9.3 TB/s | 8.1 PF |
@@ -282,13 +288,13 @@ Take Llama 3.1 70B in 8 bits [54]. The weights are 70.6 GB, and the KV cache (th
 
 The time for one step is **whichever is longer, reading the memory or computing**. For MADANG with 64 users at once:
 
-- Data to read: 70.6 + 64 × 0.67 ≈ 113.5 GB. At 70% of 20.3 TB/s, that takes 8.0 ms
+- Data to read: 70.6 + 64 × 0.67 ≈ 113.5 GB. At 70% of 19.7 TB/s, that takes 8.2 ms
 - Computing: 64 × 2 × 70.6 billion ≈ 9.0 trillion operations. At 50% of 6.6 PFLOPS, that takes 2.8 ms
-- The longer one is 8.0 ms, and 64 tokens come out in that time, so about 8,000 tokens per second
+- The longer one is 8.2 ms, and 64 tokens come out in that time, so about 7,800 tokens per second. With the converter heat spread over the whole SRAM tier, it is about 7,350
 
 | Tokens per second | 1 user, generating | 64 users, generating | 64 users, per kW | Prompt processing | Prompt processing, per kW |
 |---|---|---|---|---|---|
-| **MADANG (paper estimate)** | 200 | 8,025 | 7,892 | 23,259 | 22,872 |
+| **MADANG (paper estimate)** | 194 | 7,776 | 7,736 | 23,259 | 23,139 |
 | B200 | 79 | 3,156 | 2,630 | 17,705 | 14,754 |
 | Rubin | 216 | 8,680 | 3,774 | 61,969 | 26,943 |
 | MI455X | 229 | 9,193 | 3,677 | 71,282 | 28,513 |
