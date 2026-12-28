@@ -6,9 +6,9 @@
 
 <sub>想法、理由和部分调研：[tak2](https://github.com/tak2-08)（非科班出身，19 岁） · 公式、文字、计算、绘图和其余调研：Claude · † tak2 的想法</sub>
 
-![30 秒结构介绍动画：各层依次分开，八个核心的圆环与留空的中心，水冷块落下，热量与供电的路径](images/madang-tour.webp)
+![产品渲染动画：服务器机柜、装有八个模块的托盘、打开的外壳、细水道中的水流、逐层分开的封装、热量计算、语言模型运行，以及水温升高时两种设计的差别](images/madang-film.webp)
 
-<sub>30 秒结构介绍，与下方图片出自同一个 3D 模型，未按实际比例。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
+<sub>把改进版画成产品的影片，从服务器机柜一直深入到水道内部。仅为概念影片，数字是用[公开的简易模型](model/)算出的纸面估算，未按实际比例。[观看高清版（MP4，45 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-film.mp4) · [制作方法](model/film/)</sub>
 
 把计算核心直接叠在存储器上，数据传输的距离会变短。但热量不易散出，供电也必须穿过存储器才能送上来。**MADANG** 提议把 8 个核心排成方形圆环、中心留空，一起解决这两个问题。名字取自韩屋里被房间环绕的院子（madang）。
 
@@ -24,6 +24,10 @@
 - **计算：** 假设能效与现有芯片相同，为 6.6 PFLOPS（FP8）
 - **供电与数据路径：** 电压降比填满的 3×3 约小 29%。借助 SRAM 层，核心之间的平均延迟从 9.6 ns 降到 6.1 ns
 - **最大弱点：** 总计算性能约为最新加速器的三分之一，处理长提示词较慢。键合、两个不同高度的贴合以及水流都没有经过实物验证
+
+![30 秒结构介绍动画：各层依次分开，八个核心的圆环与留空的中心，水冷块落下，热量与供电的路径](images/madang-tour.webp)
+
+<sub>30 秒结构介绍，与下方图片出自同一个 3D 模型，未按实际比例。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
 ## tak2 的想法
 

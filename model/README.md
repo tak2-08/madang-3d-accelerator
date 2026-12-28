@@ -32,6 +32,7 @@ Added with the improved version. These also give the current numbers of the base
 | `equations_imp.py` | The equations of the improved text |
 | `build_improved.py` | 3D drawings of the improved version |
 | `build_video_improved.py` | Its 30-second tour, made like the first one |
+| [`film/`](film/) | The product film on the front page, made with Blender |
 
 Needs Python 3 with `numpy`, `scipy`, `pillow`, `numba` and, for the equations, `matplotlib`. [`requirements.txt`](../requirements.txt) lists the versions we used. `python3 -m pytest -q` in the top folder checks that the main numbers in the posts still match the code, in all four languages.
 
