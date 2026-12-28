@@ -15,7 +15,10 @@
 
 **按计算，HBM 能以全速运行，64 人同时使用时，每秒 token 数从 7,691 增加到 14,203。** 两种结构用同样的方法计算，进入芯片的水都是 40°C。这些是纸面估算，不是真实芯片或精细仿真的结果。
 
-![30 秒改进版介绍动画：依次展示组装后的样子、分开的各层（翻转的 HBM 和下方水冷板）、热量从上下两面散出的剖面，以及原版与改进版的对比](../images/madang-improved-tour.webp)
+<picture>
+  <source type="image/avif" srcset="../images/madang-improved-tour.avif">
+  <img alt="30 秒改进版介绍动画：依次展示组装后的样子、分开的各层（翻转的 HBM 和下方水冷板）、热量从上下两面散出的剖面，以及原版与改进版的对比" src="../images/madang-improved-tour.webp">
+</picture>
 
 <sub>30 秒改进版介绍。未按实际比例绘制。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 

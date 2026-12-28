@@ -15,7 +15,10 @@
 
 **계산으로는 HBM이 최고 속도로 돌고, 64명 동시 사용 때 초당 토큰이 7,691개에서 14,203개로 늘어난다.** 칩에 40°C 물을 넣고 두 구조를 같은 방법으로 계산한 값이다. 실제 칩이나 정밀 시뮬레이션의 결과가 아니라 종이 위의 추정치다.
 
-![30초 개선판 소개 영상: 조립한 모습, 뒤집은 HBM과 아래 물판이 보이게 벌어지는 층, 열이 위아래로 나가는 단면, 기존판과 개선판의 비교가 차례로 나온다](../images/madang-improved-tour.webp)
+<picture>
+  <source type="image/avif" srcset="../images/madang-improved-tour.avif">
+  <img alt="30초 개선판 소개 영상: 조립한 모습, 뒤집은 HBM과 아래 물판이 보이게 벌어지는 층, 열이 위아래로 나가는 단면, 기존판과 개선판의 비교가 차례로 나온다" src="../images/madang-improved-tour.webp">
+</picture>
 
 <sub>30초 개선판 소개. 실제 비율이 아니다. [더 선명한 영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 

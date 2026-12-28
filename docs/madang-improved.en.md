@@ -15,7 +15,10 @@ The ring of eight small cores<sup>†</sup>, the T-shaped cooling block with its
 
 **On paper, the HBM runs at full speed, and with 64 users at once the tokens per second rise from 7,691 to 14,203.** Both structures were calculated the same way, with 40°C water entering the chip. These are paper estimates, not results from a real chip or a detailed simulation.
 
-![30-second animated tour of the improved version: assembled view, layers coming apart with the flipped HBM and the lower water plate, a section with heat leaving both ways, and the two versions side by side](../images/madang-improved-tour.webp)
+<picture>
+  <source type="image/avif" srcset="../images/madang-improved-tour.avif">
+  <img alt="30-second animated tour of the improved version: assembled view, layers coming apart with the flipped HBM and the lower water plate, a section with heat leaving both ways, and the two versions side by side" src="../images/madang-improved-tour.webp">
+</picture>
 
 <sub>30-second tour of the improved version. Not to scale. [Download the sharper video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
