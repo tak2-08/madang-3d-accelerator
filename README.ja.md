@@ -33,7 +33,7 @@
   <img alt="30秒の構造紹介アニメーション：層が上下に分かれ、コア8個の輪と空いた中央、下りてくる水冷ブロック、熱と電力の経路を順に示す" src="images/madang-tour.webp">
 </picture>
 
-<sub>30秒の構造紹介。下の図と同じ3Dモデルから作成し、実際の比率ではない。[より鮮明な動画をダウンロード(MP4、4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
+<sub>30秒の構造紹介。下の図と同じ3Dモデルから作成し、実際の比率ではない。[動画をダウンロード(MP4、4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
 ## tak2のアイデア
 
@@ -103,7 +103,7 @@ T字ブロックはコアだけでなく、**下のSRAMとHBMも一部冷やす�
   <img alt="30秒の改良版紹介動画：組み立てた姿、裏返したHBMと下の水冷板が見えるように開く層、熱が上下に抜ける断面、元の構造と改良版の比較が順に出る" src="images/madang-improved-tour.webp">
 </picture>
 
-<sub>30秒の改良版紹介。実際の比率ではない。[より鮮明な動画をダウンロード(MP4、4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+<sub>30秒の改良版紹介。実際の比率ではない。[動画をダウンロード(MP4、4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
 ![元の構造(A)と改良版(B)の断面](images/imp-04-before-after.png)
 

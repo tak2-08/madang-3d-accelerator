@@ -20,7 +20,7 @@
   <img alt="30초 개선판 소개 영상: 조립한 모습, 뒤집은 HBM과 아래 물판이 보이게 벌어지는 층, 열이 위아래로 나가는 단면, 기존판과 개선판의 비교가 차례로 나온다" src="../images/madang-improved-tour.webp">
 </picture>
 
-<sub>30초 개선판 소개. 실제 비율이 아니다. [더 선명한 영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+<sub>30초 개선판 소개. 실제 비율이 아니다. [영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
 ![기존판과 개선판의 단면](../images/imp-04-before-after.png)
 

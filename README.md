@@ -33,7 +33,7 @@ These are paper estimates from the [shared model](model/). Nothing has been buil
   <img alt="30-second animated tour: the layers come apart, the ring of eight cores and its empty centre, the water block coming down, heat and power paths" src="images/madang-tour.webp">
 </picture>
 
-<sub>30-second tour, drawn from the same 3D model as the pictures below. Not to scale. [Download the sharper video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
+<sub>30-second tour, drawn from the same 3D model as the pictures below. Not to scale. [Download the video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
 ## tak2's idea
 
@@ -103,7 +103,7 @@ The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and 
   <img alt="30-second animated tour of the improved version: assembled view, layers coming apart with the flipped HBM and the lower water plate, a section with heat leaving both ways, and the two versions side by side" src="images/madang-improved-tour.webp">
 </picture>
 
-<sub>30-second tour of the improved version. Not to scale. [Download the sharper video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+<sub>30-second tour of the improved version. Not to scale. [Download the video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
 ![Sections of the original (A) and the improved version (B)](images/imp-04-before-after.png)
 

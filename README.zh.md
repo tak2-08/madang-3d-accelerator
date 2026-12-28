@@ -33,7 +33,7 @@
   <img alt="30 秒结构介绍动画：各层依次分开，八个核心的圆环与留空的中心，水冷块落下，热量与供电的路径" src="images/madang-tour.webp">
 </picture>
 
-<sub>30 秒结构介绍，与下方图片出自同一个 3D 模型，未按实际比例。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
+<sub>30 秒结构介绍，与下方图片出自同一个 3D 模型，未按实际比例。[下载视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
 ## tak2 的想法
 
@@ -103,7 +103,7 @@ T 形块不只冷却核心，**也会冷却下方的一部分 SRAM 和 HBM。**<
   <img alt="30 秒改进版介绍动画：依次展示组装后的样子、分开的各层（翻转的 HBM 和下方水冷板）、热量从上下两面散出的剖面，以及原版与改进版的对比" src="images/madang-improved-tour.webp">
 </picture>
 
-<sub>30 秒改进版介绍。未按实际比例绘制。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+<sub>30 秒改进版介绍。未按实际比例绘制。[下载视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
 ![原版（A）与改进版（B）的剖面](images/imp-04-before-after.png)
 

@@ -33,7 +33,7 @@
   <img alt="30초 구조 소개 영상: 층이 위아래로 벌어지고, 코어 8개의 고리와 빈 가운데, 내려오는 수랭 블록, 열과 전력의 경로가 차례로 나온다" src="images/madang-tour.webp">
 </picture>
 
-<sub>30초 구조 소개. 아래 그림과 같은 3D 모형으로 만들었고, 실제 비율이 아니다. [더 선명한 영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
+<sub>30초 구조 소개. 아래 그림과 같은 3D 모형으로 만들었고, 실제 비율이 아니다. [영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
 ## tak2의 아이디어
 
@@ -99,7 +99,7 @@ T자 블록은 코어뿐 아니라 **아래의 SRAM과 HBM도 일부 식힌다.*
   <img alt="30초 개선판 소개 영상: 조립한 모습, 뒤집은 HBM과 아래 물판이 보이게 벌어지는 층, 열이 위아래로 나가는 단면, 기존판과 개선판의 비교가 차례로 나온다" src="images/madang-improved-tour.webp">
 </picture>
 
-<sub>30초 개선판 소개. 실제 비율이 아니다. [더 선명한 영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+<sub>30초 개선판 소개. 실제 비율이 아니다. [영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
 ![기존판(A)과 개선판(B)의 단면](images/imp-04-before-after.png)
 

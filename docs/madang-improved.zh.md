@@ -20,7 +20,7 @@
   <img alt="30 秒改进版介绍动画：依次展示组装后的样子、分开的各层（翻转的 HBM 和下方水冷板）、热量从上下两面散出的剖面，以及原版与改进版的对比" src="../images/madang-improved-tour.webp">
 </picture>
 
-<sub>30 秒改进版介绍。未按实际比例绘制。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+<sub>30 秒改进版介绍。未按实际比例绘制。[下载视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
 ![原版与改进版的剖面](../images/imp-04-before-after.png)
 

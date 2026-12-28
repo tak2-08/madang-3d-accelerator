@@ -20,7 +20,7 @@ The ring of eight small cores<sup>†</sup>, the T-shaped cooling block with its
   <img alt="30-second animated tour of the improved version: assembled view, layers coming apart with the flipped HBM and the lower water plate, a section with heat leaving both ways, and the two versions side by side" src="../images/madang-improved-tour.webp">
 </picture>
 
-<sub>30-second tour of the improved version. Not to scale. [Download the sharper video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+<sub>30-second tour of the improved version. Not to scale. [Download the video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
 ![Sections of the original and the improved version](../images/imp-04-before-after.png)
 
