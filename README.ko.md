@@ -6,7 +6,10 @@
 
 <sub>발상과 이유, 조사 일부: [tak2](https://github.com/tak2-08)(비전공자, 19세) · 수식, 글, 계산, 그림, 나머지 조사: Claude · † tak2의 발상</sub>
 
-![제품 렌더링 영상: 서버 랙, 모듈 8개가 든 트레이, 열리는 덮개, 가는 수로를 흐르는 물, 층층이 분해되는 패키지, 열 계산, 언어 모델 연산, 물이 따뜻해질 때 두 설계의 차이가 차례로 나온다](images/madang-film.webp)
+<picture>
+  <source type="image/avif" srcset="images/madang-film.avif">
+  <img alt="제품 렌더링 영상: 서버 랙, 모듈 8개가 든 트레이, 열리는 덮개, 가는 수로를 흐르는 물, 층층이 분해되는 패키지, 열 계산, 언어 모델 연산, 물이 따뜻해질 때 두 설계의 차이가 차례로 나온다" src="images/madang-film.webp">
+</picture>
 
 <sub>개선판을 제품으로 그려 본 영상. 서버 랙에서 시작해 물길 속까지 들어간다. 개념 영상이고, 숫자는 [공개한 간이 모형](model/)으로 계산한 종이 위 추정이며 실제 비율이 아니다. [고화질로 보기(MP4, 45MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-film.mp4) · [만든 방법](model/film/)</sub>
 
@@ -25,7 +28,10 @@
 - **전력과 데이터 경로:** 전압 강하는 꽉 찬 3×3보다 약 29% 작다. 코어 사이 평균 지연은 SRAM 층 덕분에 9.6ns에서 6.1ns로 줄어든다
 - **가장 큰 약점:** 총연산 성능이 최신 가속기의 3분의 1 정도라 긴 프롬프트 처리가 느리다. 접합, 높이가 다른 두 면의 밀착, 물의 흐름은 실물로 확인하지 못했다
 
-![30초 구조 소개 영상: 층이 위아래로 벌어지고, 코어 8개의 고리와 빈 가운데, 내려오는 수랭 블록, 열과 전력의 경로가 차례로 나온다](images/madang-tour.webp)
+<picture>
+  <source type="image/avif" srcset="images/madang-tour.avif">
+  <img alt="30초 구조 소개 영상: 층이 위아래로 벌어지고, 코어 8개의 고리와 빈 가운데, 내려오는 수랭 블록, 열과 전력의 경로가 차례로 나온다" src="images/madang-tour.webp">
+</picture>
 
 <sub>30초 구조 소개. 아래 그림과 같은 3D 모형으로 만들었고, 실제 비율이 아니다. [더 선명한 영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
@@ -88,7 +94,10 @@ T자 블록은 코어뿐 아니라 **아래의 SRAM과 HBM도 일부 식힌다.*
 
 ## 개선판: HBM을 뒤집고 밑에서도 식히기
 
-![30초 개선판 소개 영상: 조립한 모습, 뒤집은 HBM과 아래 물판이 보이게 벌어지는 층, 열이 위아래로 나가는 단면, 기존판과 개선판의 비교가 차례로 나온다](images/madang-improved-tour.webp)
+<picture>
+  <source type="image/avif" srcset="images/madang-improved-tour.avif">
+  <img alt="30초 개선판 소개 영상: 조립한 모습, 뒤집은 HBM과 아래 물판이 보이게 벌어지는 층, 열이 위아래로 나가는 단면, 기존판과 개선판의 비교가 차례로 나온다" src="images/madang-improved-tour.webp">
+</picture>
 
 <sub>30초 개선판 소개. 실제 비율이 아니다. [더 선명한 영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 

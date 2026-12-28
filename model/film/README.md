@@ -7,8 +7,8 @@ A concept film of the improved version. There is no real product. The rack, the 
 | `film_data.py` | Runs the heat, water and token models in the folder above and saves the results in `film_data.npz` |
 | `film_time.py` | The clock: camera, moving layers, water temperature |
 | `film_scene.py` | Builds the scene and renders the frames with Blender's Python package |
-| `film_overlay.py` | Adds the words, counters and charts, then writes the MP4 |
-| `webp.py` | Makes the light, self-playing copy for the front page |
+| `film_overlay.py` | Adds the words, counters and charts, then writes the MP4 and the self-playing AVIF of the front page |
+| `webp.py` | Makes a rougher copy for browsers that cannot show AVIF |
 
 ```
 pip install bpy

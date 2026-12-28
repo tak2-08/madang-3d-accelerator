@@ -1,9 +1,9 @@
 """30-second tour of the structure, from the same geometry as the drawings (build_model.py).
 
 Renders the pictures, then writes the English words on top. Concept only, NOT to scale.
-Run:  python3 build_video.py            (needs numpy, numba, pillow, ffmpeg with libx264, takes about an hour)
+Run:  python3 build_video.py            (needs numpy, numba, pillow, ffmpeg with libx264 and libsvtav1, takes about an hour)
       python3 build_video.py --quick    (small, 6 frames per second, for a look)
-Writes ../images/madang-tour.mp4 and the smaller .webp shown on the front page.
+Writes ../images/madang-tour.mp4, the .avif that plays on the front page, and a .webp for browsers without AVIF.
 """
 import os, shutil, subprocess, sys, tempfile
 import numpy as np
@@ -113,12 +113,13 @@ def make(title):
         if i % 24 == 0: print(f"frame {i} of {N}", flush=True)
     name = os.path.join(m.OUT, title); ff = ["ffmpeg", "-y", "-loglevel", "error"]
     out = subprocess.Popen(ff + ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-preset", "slow",
-                                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", name + ".mp4"], stdin=subprocess.PIPE)
+                                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", name + ".mp4",
+                                 "-c:v", "libsvtav1", "-crf", "38", "-preset", "6", "-g", "120", "-pix_fmt", "yuv420p", "-loop", "0", name + ".avif"], stdin=subprocess.PIPE)
     for i in range(N): s = state(i / FPS); out.stdin.write(compose(Image.open(seen[s]), s, i / FPS).tobytes())
     out.stdin.close(); assert out.wait() == 0
     small = [compose(Image.open(seen[state(i / FPS)]), state(i / FPS), i / FPS).resize((800, 450), Image.LANCZOS) for i in range(0, N, max(1, FPS // 12))]
     small[0].save(name + ".webp", save_all=True, append_images=small[1:], duration=round(1000 * T / len(small)), loop=0, quality=60, method=4, kmin=17, kmax=18)   # a full picture every 18 keeps old edges from staying behind
-    print({x: os.path.getsize(name + x) // 1024 for x in (".mp4", ".webp")}, "KB")
+    print({x: os.path.getsize(name + x) // 1024 for x in (".mp4", ".avif", ".webp")}, "KB")
     if not keep: shutil.rmtree(tmp)
 
 if __name__ == "__main__": make("madang-tour")

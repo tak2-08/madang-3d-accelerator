@@ -127,7 +127,8 @@ def one(a): src,i=a; return finish(frame(src,i),i/F.FPS).tobytes()
 if __name__=="__main__":
     from multiprocessing import Pool
     src,out=sys.argv[1:3]; N=int(F.END*F.FPS)
-    p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(F.FPS),"-i","-","-vf","hqdn3d=1.5:1.5:3:3","-c:v","libx264","-crf","20","-preset","medium","-pix_fmt","yuv420p","-movflags","+faststart",out],stdin=subprocess.PIPE)
+    p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(F.FPS),"-i","-","-vf","hqdn3d=1.5:1.5:3:3","-c:v","libx264","-crf","20","-preset","medium","-pix_fmt","yuv420p","-movflags","+faststart",out,
+        "-vf","hqdn3d=1.5:1.5:3:3","-c:v","libsvtav1","-preset","6","-crf","43","-g","120","-pix_fmt","yuv420p","-loop","0",os.path.splitext(out)[0]+".avif"],stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for b in pool.imap(one,((src,i) for i in range(N)),chunksize=4): p.stdin.write(b)
     p.stdin.close(); p.wait()

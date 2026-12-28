@@ -2,7 +2,7 @@
 
 Everything about cameras, words and files comes from build_video.py. Concept only, NOT to scale.
 Run:  python3 build_video_improved.py [--quick]     (needs the same as build_video.py)
-Writes ../images/madang-improved-tour.mp4 and .webp.
+Writes ../images/madang-improved-tour.mp4, .avif and .webp.
 """
 import numpy as np
 from PIL import Image, ImageDraw

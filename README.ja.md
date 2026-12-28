@@ -6,7 +6,10 @@
 
 <sub>アイデア、理由、調査の一部：[tak2](https://github.com/tak2-08)(専門教育なし、19歳) · 数式、文章、計算、図、残りの調査：Claude · † tak2の発想</sub>
 
-![製品レンダリング動画：サーバーラック、モジュール8個が載ったトレイ、開くカバー、細い水路を流れる水、層ごとに分かれるパッケージ、熱の計算、言語モデルの実行、水が温かくなったときの二つの設計の違いを順に示す](images/madang-film.webp)
+<picture>
+  <source type="image/avif" srcset="images/madang-film.avif">
+  <img alt="製品レンダリング動画：サーバーラック、モジュール8個が載ったトレイ、開くカバー、細い水路を流れる水、層ごとに分かれるパッケージ、熱の計算、言語モデルの実行、水が温かくなったときの二つの設計の違いを順に示す" src="images/madang-film.webp">
+</picture>
 
 <sub>改良版を製品として描いた動画。サーバーラックから水路の中まで入っていく。コンセプト映像であり、数字は[公開した簡易モデル](model/)で計算した机上の見積もりで、実際の比率ではない。[高画質で見る(MP4、45MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-film.mp4) · [作り方](model/film/)</sub>
 
@@ -25,7 +28,10 @@
 - **電力とデータの経路：** 電圧降下はすべて埋めた3×3より約29%小さい。コア間の平均遅延は、SRAM層によって9.6nsから6.1nsに縮まる
 - **最大の弱点：** 総演算性能は最新アクセラレータの3分の1ほどで、長いプロンプトの処理が遅い。接合、高さの違う2面の密着、水の流れは実物で確かめていない
 
-![30秒の構造紹介アニメーション：層が上下に分かれ、コア8個の輪と空いた中央、下りてくる水冷ブロック、熱と電力の経路を順に示す](images/madang-tour.webp)
+<picture>
+  <source type="image/avif" srcset="images/madang-tour.avif">
+  <img alt="30秒の構造紹介アニメーション：層が上下に分かれ、コア8個の輪と空いた中央、下りてくる水冷ブロック、熱と電力の経路を順に示す" src="images/madang-tour.webp">
+</picture>
 
 <sub>30秒の構造紹介。下の図と同じ3Dモデルから作成し、実際の比率ではない。[より鮮明な動画をダウンロード(MP4、4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-tour.mp4)</sub>
 
@@ -92,7 +98,10 @@ T字ブロックはコアだけでなく、**下のSRAMとHBMも一部冷やす�
 
 ## 改良版：HBMを裏返し、下からも冷やす
 
-![30秒の改良版紹介動画：組み立てた姿、裏返したHBMと下の水冷板が見えるように開く層、熱が上下に抜ける断面、元の構造と改良版の比較が順に出る](images/madang-improved-tour.webp)
+<picture>
+  <source type="image/avif" srcset="images/madang-improved-tour.avif">
+  <img alt="30秒の改良版紹介動画：組み立てた姿、裏返したHBMと下の水冷板が見えるように開く層、熱が上下に抜ける断面、元の構造と改良版の比較が順に出る" src="images/madang-improved-tour.webp">
+</picture>
 
 <sub>30秒の改良版紹介。実際の比率ではない。[より鮮明な動画をダウンロード(MP4、4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
 
