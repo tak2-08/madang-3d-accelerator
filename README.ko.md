@@ -84,6 +84,10 @@ T자 블록은 코어뿐 아니라 **아래의 SRAM과 HBM도 일부 식힌다.*
 
 ## 개선판: HBM을 뒤집고 밑에서도 식히기
 
+![30초 개선판 소개 영상: 조립한 모습, 뒤집은 HBM과 아래 물판이 보이게 벌어지는 층, 열이 위아래로 나가는 단면, 기존판과 개선판의 비교가 차례로 나온다](images/madang-improved-tour.webp)
+
+<sub>30초 개선판 소개. 실제 비율이 아니다. [더 선명한 영상 내려받기(MP4, 4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+
 ![기존판(A)과 개선판(B)의 단면](images/imp-04-before-after.png)
 
 위 구조의 가장 큰 약점은 HBM이 먼저 뜨거워져 최고 속도의 약 54%로 돈다는 것이다. Claude가 제안한 개선판은 HBM을 뒤집어 신호와 전력을 위쪽 SRAM 층으로 보내고, 비게 된 밑면에 물판을 하나 더 댄다. 코어 고리와 T자 수랭 블록, SRAM 층은 그대로다.

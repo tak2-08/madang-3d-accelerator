@@ -88,6 +88,10 @@ The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and 
 
 ## Improved version: flip the HBM and cool it from below too
 
+![30-second animated tour of the improved version: assembled view, layers coming apart with the flipped HBM and the lower water plate, a section with heat leaving both ways, and the two versions side by side](images/madang-improved-tour.webp)
+
+<sub>30-second tour of the improved version. Not to scale. [Download the sharper video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+
 ![Sections of the original (A) and the improved version (B)](images/imp-04-before-after.png)
 
 The biggest weakness of the structure above is that the HBM heats up first and runs at only about 54% of its full speed. The improved version, proposed by Claude, flips the HBM so that its signals and power go up into the SRAM tier, and puts a second water plate on the freed underside. The core ring, the T-shaped water block and the SRAM tier stay.

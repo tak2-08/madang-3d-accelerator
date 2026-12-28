@@ -88,6 +88,10 @@ T字ブロックはコアだけでなく、**下のSRAMとHBMも一部冷やす�
 
 ## 改良版：HBMを裏返し、下からも冷やす
 
+![30秒の改良版紹介動画：組み立てた姿、裏返したHBMと下の水冷板が見えるように開く層、熱が上下に抜ける断面、元の構造と改良版の比較が順に出る](images/madang-improved-tour.webp)
+
+<sub>30秒の改良版紹介。実際の比率ではない。[より鮮明な動画をダウンロード(MP4、4MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+
 ![元の構造(A)と改良版(B)の断面](images/imp-04-before-after.png)
 
 上の構造のいちばん大きな弱点は、HBMが先に熱くなり、最高速度の約54%でしか動かせないことだ。Claudeが提案する改良版では、HBMを裏返して信号と電力を上のSRAM層へ通し、空いた底面に水冷板をもう一枚当てる。コアの輪、T字の水冷ブロック、SRAM層はそのままだ。

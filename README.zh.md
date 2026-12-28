@@ -88,6 +88,10 @@ T 形块不只冷却核心，**也会冷却下方的一部分 SRAM 和 HBM。**<
 
 ## 改进版：翻转 HBM，从下面也冷却
 
+![30 秒改进版介绍动画：依次展示组装后的样子、分开的各层（翻转的 HBM 和下方水冷板）、热量从上下两面散出的剖面，以及原版与改进版的对比](images/madang-improved-tour.webp)
+
+<sub>30 秒改进版介绍。未按实际比例绘制。[下载更清晰的视频（MP4，4 MB）](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+
 ![原版（A）与改进版（B）的剖面](images/imp-04-before-after.png)
 
 上述结构最大的弱点是 HBM 最先变热，只能以全速的约 54% 运行。Claude 提出的改进版把 HBM 翻转过来，让信号和供电向上进入 SRAM 层，再在空出来的底面加一块水冷板。核心圆环、T 形水冷块和 SRAM 层保持不变。

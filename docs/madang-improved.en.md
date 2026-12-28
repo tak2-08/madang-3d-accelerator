@@ -15,6 +15,10 @@ The ring of eight small cores<sup>†</sup>, the T-shaped cooling block with its
 
 **On paper, the HBM runs at full speed, and with 64 users at once the tokens per second rise from 7,691 to 14,203.** Both structures were calculated the same way, with 40°C water entering the chip. These are paper estimates, not results from a real chip or a detailed simulation.
 
+![30-second animated tour of the improved version: assembled view, layers coming apart with the flipped HBM and the lower water plate, a section with heat leaving both ways, and the two versions side by side](../images/madang-improved-tour.webp)
+
+<sub>30-second tour of the improved version. Not to scale. [Download the sharper video (MP4, 4 MB)](https://github.com/tak2-08/madang-3d-accelerator/raw/main/images/madang-improved-tour.mp4)</sub>
+
 ![Sections of the original and the improved version](../images/imp-04-before-after.png)
 
 A is the original and B the improved version. Red arrows are the cores' heat, blue arrows heat that goes straight to the water, yellow lines power, and green arrows data. The drawing is not to scale.
@@ -117,7 +121,7 @@ We chose silicon for three reasons. The size was confirmed by experiment long ag
 
 One calculation runs from the water channels all the way to the HBM speed. The code is [`cooling.py`](../model/cooling.py) and [`classes.py`](../model/classes.py).
 
-**Pressure loss.** Friction in a rectangular duct plus entry and exit losses. *D<sub>h</sub>* is the effective diameter of the channel and *v* the flow speed. This also gives how evenly the water splits between zones.
+**Pressure loss.** Friction in a rectangular duct plus entry and exit losses. <i>D<sub>h</sub></i> is the effective diameter of the channel and *v* the flow speed. This also gives how evenly the water splits between zones.
 
 ![Pressure loss equation](../images/eq/imp-01-pressure.png)
 
@@ -133,7 +137,7 @@ One calculation runs from the water channels all the way to the HBM speed. The c
 
 ![Water temperature equation](../images/eq/imp-04-warming.png)
 
-**HBM limit.** *θ<sub>0</sub>* is the temperature rise caused by the other parts, and *r<sub>HBM</sub>* the rise per watt in each stack. Power converts to speed as in the earlier texts.
+**HBM limit.** <i>θ<sub>0</sub></i> is the temperature rise caused by the other parts, and <i>r<sub>HBM</sub></i> the rise per watt in each stack. Power converts to speed as in the earlier texts.
 
 ![HBM limit equation](../images/eq/imp-05-limit.png)
 
