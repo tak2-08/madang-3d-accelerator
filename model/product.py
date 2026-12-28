@@ -59,7 +59,7 @@ CHIPS = {                                   # B200: the 1,200 W version (the HGX
 def rest_eff(k):                            # PF per W of everything except memory
     _, bw, pf, w, pj = CHIPS[k]; return pf / (w - bw * 8 * pj)
 W_CORE, W_SRAM, W_CONV, W_IO = 480., 45., 58., 100.                     # last one: external links and margin [a], outside the stack, not in the heat model
-W_STACK, BW_STACK = 35.8, 2.19              # variants.py: HBM4E held at 85 C, converter loss right under the cores
+W_STACK, BW_STACK = 35.4, 2.166             # cooling.py: HBM4E held at 85 C with 40 C water at the chip, converter loss right under the cores
 eff = (rest_eff("Rubin") + rest_eff("MI455X")) / 2
 rest = W_CORE + W_SRAM + W_CONV + W_IO
 OURS = (GB, 9 * BW_STACK, eff * rest, rest + 9 * W_STACK, 2.05)

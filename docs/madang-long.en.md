@@ -154,7 +154,7 @@ The effect was small. The HBM peak fell from 67.3°C to 66.5°C, or from 75.8°C
 
 This option puts a water plate (10) under the HBM as well. It has the largest effect. The HBM peak falls from 67°C to 51°C, and stays at 61°C even at 150 W per core.
 
-The problem is that it blocks the bottom, where power and signals enter. In principle it can work: **move every electrical path to the rim.** The rim columns bring everything up to the SRAM tier, which passes it up to the cores and down to the HBM. In exchange, the narrow rim limits the number of signals, and the HBM would have to be redesigned to take power and signals from above. Silicon cooling plates with electrodes running between the water channels have also been studied [3][4].
+The problem is that it blocks the bottom, where power and signals enter. In principle it can work: **move every electrical path to the rim.** The rim columns bring everything up to the SRAM tier, which passes it up to the cores and down to the HBM. In exchange, the narrow rim limits the number of signals, and the HBM would have to be redesigned to take power and signals from above. Silicon cooling plates with electrodes running between the water channels have also been studied [3][4]. A version that solves this by flipping the HBM is worked out in the [text on the improved version](madang-improved.en.md).
 
 ### 7.3 Stacking low-power LPDDR instead of HBM
 
@@ -203,7 +203,7 @@ This is our own opinion based only on public material, as of 27 December 2026. I
 
 **Our suggestion is TSMC with SK hynix.** One foundry could match the cores, SRAM tier, bonding and assembly, and SK hynix has said it uses TSMC logic processes for the base die starting with HBM4 [13]. **The alternative is Samsung.** Its strength is having logic, HBM and packaging in one company. Its weakness is that the key bonding technology is still in development.
 
-**For the memory we pick HBM4E, but with its speed held down.** At full speed the HBM peak is 88°C with HBM4 and 113°C with HBM4E, including the heat of the voltage converters, both above 85°C. Held to 85°C, HBM4 delivers 1.82 TB/s per stack and HBM4E 2.19 TB/s. HBM4E moves more data for the same heat, but it runs at only about 55% of its full speed.
+**For the memory we pick HBM4E, but with its speed held down.** At full speed the HBM peak is 88°C with HBM4 and 113°C with HBM4E, including the heat of the voltage converters, both above 85°C. Held to 85°C, HBM4 delivers 1.80 TB/s per stack and HBM4E 2.17 TB/s. HBM4E moves more data for the same heat, but it runs at only about 55% of its full speed.
 
 **Intel has the closest shipping example.** Xeon 6+ (Clearwater Forest) places 12 compute tiles made on 18A on top of 3 Intel 3 base tiles that hold the L3 cache [17]. It resembles the upper half of MADANG.
 
@@ -241,7 +241,7 @@ What MADANG adds is a combination: **cores in a ring, a one-piece water block th
 - **We may have set HBM power too low.** We chose 20 W from a published range of 15 to 30 W [22]. Without the heat of the voltage converters, the peak reaches 76°C at 30 W and passes 100°C at 60 W. Recalculated at HBM4 size with that heat included, HBM4 at full speed reaches 88°C and HBM4E 113°C, above the usual 85°C limit for DRAM. **Not being able to run the newest HBM at full speed is the biggest weakness of this design.**
 - **Matching heights.** The one-piece block must touch the tops of the cores and the SRAM at the same time. How to absorb differences of tens of micrometres is an open problem.
 - **Thermal expansion.** Copper and silicon expand by different amounts, so stress builds up around the centre post. A cooling block made of silicon is another candidate.
-- **Water problems.** The channels must be split into short zones, or the pressure is far too high. How to feed those zones, and how to prevent clogging and leaks, is still open. The water also warms by about 2.6°C on its way. If it enters at 40°C, HBM4E would have to slow from 2.19 to about 2.02 TB/s to stay at 85°C. Cooling the water to 25°C lowers the HBM peak to 52°C, but condensation could form.
+- **Water problems.** The channels must be split into short zones, or the pressure is far too high. How to feed those zones, and how to prevent clogging and leaks, is still open. The water also warms by about 2.6°C on its way. With the channel dimensions worked out, that costs only about 1% of the speed. The temperature of the incoming water matters far more: each extra 1°C takes about 0.57 TB/s off the nine stacks together. Cooling the water to 25°C lowers the HBM peak to 52°C, but condensation could form.
 - **Side power.** The high-voltage columns, the strength of the ledge, and the heat and size of the converters are all unproven.
 - **External signals.** The cores' external signals must go through the HBM or the rim. Both have drawbacks.
 - **Assembly yield.** Attaching 8 chiplets, 4 SRAM pieces and 9 HBM stacks takes 21 bonds. Even at 99% success each, the chance that all succeed is 81%. The yield gained with small chiplets could be lost in assembly.
@@ -316,7 +316,7 @@ Balancing the heat in every cell gives a system of equations with 23,328 unknown
 | h of an ordinary cold plate | 50,000 W/m²K | Assumption |
 | h of microchannels | 200,000 W/m²K | Close to a published estimate [1] |
 | h and outside temperature at the underside | 100 W/m²K, 40°C | Assumption |
-| Water temperature | 40°C | Assumption |
+| Temperature of the water entering the chip | 40°C | Assumption |
 
 Dies are 11×11 mm on a 12 mm pitch. For the case with an insulating layer, we replaced the bond layer between HBM and SRAM with a layer of 0.1 mm and 0.3 W/mK.
 
@@ -362,7 +362,7 @@ The hand calculation gives 69 mV and the model 59 mV, because in the model some 
 
 ### 12.8 Other notes
 
-- Nine 8-high 32 GB HBM4E stacks hold 288 GB. Held to 2.19 TB/s each to stay at 85°C, they add up to about 20 TB/s. These are not performance claims
+- Nine 8-high 32 GB HBM4E stacks hold 288 GB. Held to 2.17 TB/s each to stay at 85°C, they add up to about 20 TB/s. These are not performance claims
 - The temperatures above use a 12 mm pitch and 11×11 mm HBM. At HBM4's real size (about 12.8×11 mm), the base design's 67.3°C becomes 68.8°C
 - The 58 W lost in voltage conversion is left out of the temperatures in this text unless a sentence says it is included. Added to the SRAM tier right under the cores, it raises 68.8°C to 70.0°C. The bandwidth held to 85°C does include it
 - We also include a [check](../model/sensitivity.txt) that the ordering holds when the assumptions change
@@ -377,7 +377,7 @@ The hand calculation gives 69 mV and the model 59 mV, because in the model some 
 
 | | Bandwidth | FP8 compute | Power | 70B model, generating for 64 users | Prompt processing |
 |---|---|---|---|---|---|
-| **MADANG (paper estimate)** | 19.7 TB/s | 6.6 PF | 1,005 W | 7,776 tokens/s | 23,259 tokens/s |
+| **MADANG (paper estimate)** | 19.5 TB/s | 6.6 PF | 1,002 W | 7,691 tokens/s | 23,259 tokens/s |
 | NVIDIA B200 (1,200 W version) | 8.0 TB/s | 5.0 PF | 1,200 W | 3,156 | 17,705 |
 | NVIDIA Rubin | 22.0 TB/s | 17.5 PF | 2,300 W | 8,680 | 61,969 |
 | AMD MI455X | 23.3 TB/s | 20.1 PF | 2,500 W | 9,193 | 71,282 |

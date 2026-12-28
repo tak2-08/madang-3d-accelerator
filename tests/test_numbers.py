@@ -56,7 +56,18 @@ def test_columns():
         p = columns.path(sides)
         shown("appendix", f"{p['each']:.1f}A", f"{p['total'] * 1e3:.1f}mV", f"{p['total'] / columns.VOLT:.2%}"); shown("long", f"{p['each']:.1f}A", f"{p['total'] / columns.VOLT:.2%}")
 
+def test_improved():
+    rows = json.load(open(os.path.join(ROOT, "model", "classes.json")))
+    at = lambda d, cls: next(r for r in rows if r["d"] == d and r["cls"] == cls and r["q"] == 5.)
+    for cls in ("W17", "W27", "W32", "W40", "W45"):
+        b, n = at("base", cls), at("new", cls)
+        shown("improved", f"{b['w']:.1f}W", f"{b['sum']:.1f}TB/s", f"{b['tok']:,.0f}", f"{b['chip']:,.0f}W", f"{b['cool']:.0f}W", f"{b['eff']:.1f}")
+        shown("improved", f"{n['sum']:.1f}TB/s", f"{n['tok']:,.0f}", f"{n['chip']:,.0f}W", f"{n['hbm']:.1f}°C", f"{n['cool']:.0f}W", f"{n['eff']:.1f}")
+    gb, bw, pf, w, _ = product.OURS; now = [f"{bw:.1f}TB/s", f"{product.step(bw, pf, 64)[2]:,.0f}", f"{w:,.0f}W"]
+    full = f"{product.step(36., pf, 64)[2]:,.0f}"; assert full == f"{at('new', 'W32')['tok']:,.0f}"
+    shown("improved", *now, full, f"{product.step(36., pf, 1)[2]:.0f}"); shown("readme", *now, full, f"{at('new', 'W32')['sum']:.1f}TB/s")
+
 def test_languages_have_the_same_shape():
-    for kind in ("readme", "long", "appendix"):
+    for kind in ("readme", "long", "appendix", "improved"):
         shape = {tuple(len(re.findall(p, text(kind, l), re.M)) for p in (r"^\|", r"^#+ ", r"^!\[", r"^- ", "†")) for l in LANGS}
         assert len(shape) == 1, (kind, shape)

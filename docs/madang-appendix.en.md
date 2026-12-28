@@ -174,7 +174,7 @@ We put each stack's power at full speed into the model. Unlike the tables in sec
 
 HBM3E was calculated on 11×11 mm sites and the others at HBM4 size. We found no published HBM5 standard, so those values are a projection by KAIST.
 
-At the usual DRAM limit of 85°C, each stack can use 35.8 W. For that power, HBM4 delivers 1.82 TB/s and HBM4E 2.19 TB/s. With the rim (45.0 W), HBM4E delivers 2.75 TB/s.
+At the usual DRAM limit of 85°C, each stack can use 35.8 W. For that power, HBM4 delivers 1.82 TB/s and HBM4E 2.19 TB/s. With the rim (45.0 W), HBM4E delivers 2.75 TB/s. These are values from the simple model. With the cooler worked out from its dimensions (section H), the limit is 35.4 W and HBM4E delivers 2.17 TB/s. Section E onwards uses those.
 
 The limit depends on where the converter heat is released. Spread evenly over the whole SRAM tier, it is 33.9 W (2.07 TB/s). In the core layer, it is 36.1 W (2.20 TB/s).
 
@@ -259,9 +259,9 @@ Code: [`product.py`](../model/product.py)
 
 ### G.1 How we estimated it
 
-- **Power:** cores 480 W + SRAM 45 W + conversion loss 58 W + external links and margin 100 W (assumed) + HBM 322 W (35.8 W × 9) = **1,005 W**. The 35.8 W limit includes the heat of the conversion loss. The external links are assumed to sit outside the stack, so their 100 W is not in the temperature model. Placing them inside the stack would lower the limit further.
+- **Power:** cores 480 W + SRAM 45 W + conversion loss 58 W + external links and margin 100 W (assumed) + HBM 319 W (35.4 W × 9) = **1,002 W**. The 35.4 W limit includes the heat of the conversion loss. The external links are assumed to sit outside the stack, so their 100 W is not in the temperature model. Placing them inside the stack would lower the limit further.
 - **Compute:** we took the compute per watt of non-memory power from public products, in 8-bit floating point (FP8): 5.1 TFLOPS/W for B200, 9.4 for Rubin and 9.9 for MI455X. The mean of the last two, times our power, gives **6.6 PFLOPS**. At B200's level it would be only 3.5 PFLOPS.
-- **Bandwidth:** 2.19 TB/s × 9 = **19.7 TB/s**. Depending on where the converters sit, it ranges from 18.6 to 19.8 TB/s.
+- **Bandwidth:** 2.17 TB/s × 9 = **19.5 TB/s**. Depending on where the converters sit, it ranges from 18.6 to 19.8 TB/s.
 
 ### G.2 The numbers side by side
 
@@ -269,14 +269,14 @@ These are public specifications checked on 27 December 2026. **Only our row is a
 
 | | Memory | Bandwidth | FP8 compute | Power | Bytes per 1,000 operations |
 |---|---|---|---|---|---|
-| **MADANG (paper estimate)** | 288 GB | 19.7 TB/s | 6.6 PF | 1,005 W | 3.00 |
+| **MADANG (paper estimate)** | 288 GB | 19.5 TB/s | 6.6 PF | 1,002 W | 2.97 |
 | NVIDIA B200, 1,200 W version [45] | 192 GB | 8.0 TB/s | 5.0 PF | 1,200 W | 1.60 |
 | NVIDIA Rubin [44] | 288 GB | 22.0 TB/s | 17.5 PF | 2,300 W (reported by an analyst site [46]) | 1.26 |
 | AMD MI455X [47] | 432 GB | 23.3 TB/s | 20.1 PF | 2,500 W | 1.16 |
 
 | Scaled to 1 kW | Bandwidth | FP8 compute |
 |---|---|---|
-| **MADANG (paper estimate)** | 19.6 TB/s | 6.5 PF |
+| **MADANG (paper estimate)** | 19.5 TB/s | 6.6 PF |
 | B200 | 6.7 TB/s | 4.2 PF |
 | Rubin | 9.6 TB/s | 7.6 PF |
 | MI455X | 9.3 TB/s | 8.1 PF |
@@ -289,13 +289,13 @@ Take Llama 3.1 70B in 8 bits [54]. The weights are 70.6 GB, and the KV cache (th
 
 The time for one step is **whichever is longer, reading the memory or computing**. For MADANG with 64 users at once:
 
-- Data to read: 70.6 + 64 × 0.67 ≈ 113.5 GB. At 70% of 19.7 TB/s, that takes 8.2 ms
+- Data to read: 70.6 + 64 × 0.67 ≈ 113.5 GB. At 70% of 19.5 TB/s, that takes 8.3 ms
 - Computing: 64 × 2 × 70.6 billion ≈ 9.0 trillion operations. At 50% of 6.6 PFLOPS, that takes 2.8 ms
-- The longer one is 8.2 ms, and 64 tokens come out in that time, so about 7,800 tokens per second. With the converter heat spread over the whole SRAM tier, it is about 7,350
+- The longer one is 8.3 ms, and 64 tokens come out in that time, so about 7,700 tokens per second. With the converter heat spread over the whole SRAM tier, it is about 7,350
 
 | Tokens per second | 1 user, generating | 64 users, generating | 64 users, per kW | Prompt processing | Prompt processing, per kW |
 |---|---|---|---|---|---|
-| **MADANG (paper estimate)** | 194 | 7,776 | 7,736 | 23,259 | 23,139 |
+| **MADANG (paper estimate)** | 191 | 7,691 | 7,679 | 23,259 | 23,222 |
 | B200 | 79 | 3,156 | 2,630 | 17,705 | 14,754 |
 | Rubin | 216 | 8,680 | 3,774 | 61,969 | 26,943 |
 | MI455X | 229 | 9,193 | 3,677 | 71,282 | 28,513 |
@@ -329,9 +329,9 @@ The temperature model uses one number for cooling, 200,000 W/m²K, and treats th
 | **6 zones, 6 mm each** | **2.6 m/s** | **59 kPa** | **4.9 W** |
 | 12 zones, 3 mm each | 1.3 m/s | 15 kPa | 1.2 W |
 
-One pass is impossible in practice. Six zones or more are reasonable, and the 2007 cooler [1] was built the same way, with a flow path of about 3 mm. The water block therefore needs a layer that distributes water to many short zones, which our drawings do not show.
+One pass is impossible in practice. Six zones or more are reasonable, and the 2007 cooler [1] was built the same way, with a flow path of about 3 mm. The water block therefore needs a layer that distributes water to many short zones. The drawings of the base design do not show it; its dimensions are set in the [text on the improved version](madang-improved.en.md).
 
-**The water warms up.** At 5 litres per minute, 705 W warms it by 2.0°C, and the roughly 900 W at the 85°C limit warms it by about 2.6°C. The temperatures in this text hold if the water stays at 40°C to the end, so it should enter at about 37.4°C. If it enters at 40°C and we take the outlet temperature for the whole plate, the limit falls from 35.8 W to 33.1 W per stack. HBM4E then drops from 2.19 to 2.02 TB/s, about 8% less.
+**The water warms up.** At 5 litres per minute, 705 W warms it by 2.0°C, and the roughly 900 W at the 85°C limit warms it by about 2.6°C. We first took the outlet temperature for the whole plate, a cautious rule, and wrote that HBM speed falls by about 8%. With the channel dimensions fixed and the warming solved along the way, the loss is about 1%: the limit is 35.4 W per stack, and HBM4E delivers 2.17 TB/s. The temperature of the incoming water matters far more. The 40°C in this text is the **water entering the chip**. If the building's facility water is at 40°C (ASHRAE W40), about 45°C reaches the chip after the heat exchanger, and the nine stacks together fall to 16.7 TB/s. Sections 4 to 6 of the [text on the improved version](madang-improved.en.md) give the full calculation.
 
 **Not included:** pressure loss in the distribution layer, uneven flow between channels, clogging, and the flow inside the centre post.
 
@@ -370,9 +370,9 @@ The delays in section A assume an empty network. Here every core sends data to r
 
 **The SRAM-tier route also carries about half as much traffic again.** The benefit is therefore not only shorter delay.
 
-**The centre is a busy spot, though.** No core sits above the centre HBM, so all of its data has to travel sideways through the SRAM tier. That alone takes up 27% of the links around the centre and lowers the limit from 2.67 to 2.26 TB/s per core.
+**The centre is a busy spot, though.** No core sits above the centre HBM, so all of its data has to travel sideways through the SRAM tier. That alone takes up 27% of the links around the centre and lowers the limit from 2.67 to 2.27 TB/s per core.
 
-**Data placement matters.** Summing partial results is light: for 64 users we estimate about 20 GB/s per core. Copying everything from all nine HBM stacks to all eight cores is impossible, because 19.7 TB/s would have to reach each core. Each core should work mostly on data from the HBM below it.
+**Data placement matters.** Summing partial results is light: for 64 users we estimate about 20 GB/s per core. Copying everything from all nine HBM stacks to all eight cores is impossible, because 19.5 TB/s would have to reach each core. Each core should work mostly on data from the HBM below it.
 
 **Not included:** conflicts inside SRAM banks, bursts, limited buffers and protocol overhead. A real network fills up earlier.
 

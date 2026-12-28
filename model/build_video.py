@@ -51,7 +51,8 @@ SAY = [   # from, to, words
     (17.8, 20.8, "One water-cooled block covers the top and fills the centre"),
     (21.8, 24.5, "Heat leaves through the top and the centre"),
     (24.6, 27.2, "Core power from the sides, memory power from below"),
-    (27.6, 30.1, "Paper estimate: 19.7 TB/s with the memory held at 85°C, about 1 kW")]
+    (27.6, 30.1, "Paper estimate: 19.5 TB/s with the memory held at 85°C, about 1 kW")]
+TAGS_END = 11.7
 NOTE = "Concept model, not to scale. No real chip exists"
 TAGS = [   # appears at, point on the part, height of the words, words
     (6.6, (-21.5, -21.5, 49), "Water block"),
@@ -59,6 +60,7 @@ TAGS = [   # appears at, point on the part, height of the words, words
     (8.2, (-21.5, -21.5, 22.2), "SRAM layer"),
     (9.0, (-17.5, -17.5, 10), "9 HBM memory stacks")]
 font = m.font
+def picture(s): return m.view(parts(*s[4:]), s[0], s[1], W, H, middle(s), s[3], SS, NL)[0]                 # without words
 def ramp(t, a, b, d=.35): return float(np.clip(min((t - a) / d, (b - t) / d), 0, 1))
 
 def flow(d, pts, color, w, t, start, grow=.9):
@@ -86,7 +88,7 @@ def arrows(d, P, t):
 def compose(im, s, t):
     P = camera(s); im = im.convert("RGB"); arrows(ImageDraw.Draw(im), P, t); top = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(top)
     for t0, p, say in TAGS:
-        a = ramp(t, t0, 11.7)
+        a = ramp(t, t0, TAGS_END)
         if a > 0:
             x, y = P(p); f = font(28); tx = 40; A = int(255 * a); w = f.getlength(say)
             d.line([(tx + w + 14, y), (x, y)], fill=(*m.INK, A), width=4); d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=(*m.INK, A)); d.text((tx, y), say, font=f, fill=(*m.INK, A), anchor="lm")
@@ -99,7 +101,7 @@ def compose(im, s, t):
     d.text((W / 2, 694), NOTE, font=font(19), fill=(92, 102, 114, 255), anchor="mm")
     return Image.alpha_composite(im.convert("RGBA"), top).convert("RGB")
 
-if __name__ == "__main__":
+def make(title):
     keep = next((a.split("=")[1] for a in sys.argv if a.startswith("--frames=")), None); tmp = keep or tempfile.mkdtemp(); os.makedirs(tmp, exist_ok=True)
     N = int(T * FPS); seen = {}
     for i in range(N):                                           # pictures without words; a still camera needs only one
@@ -107,9 +109,9 @@ if __name__ == "__main__":
         if s not in seen:
             seen[s] = path
             if not os.path.exists(path):
-                im = m.view(parts(*s[4:]), s[0], s[1], W, H, middle(s), s[3], SS, NL)[0]; im.save(path + ".part", "PNG", compress_level=1); os.replace(path + ".part", path)
+                im = picture(s); im.save(path + ".part", "PNG", compress_level=1); os.replace(path + ".part", path)
         if i % 24 == 0: print(f"frame {i} of {N}", flush=True)
-    name = os.path.join(m.OUT, "madang-tour"); ff = ["ffmpeg", "-y", "-loglevel", "error"]
+    name = os.path.join(m.OUT, title); ff = ["ffmpeg", "-y", "-loglevel", "error"]
     out = subprocess.Popen(ff + ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-preset", "slow",
                                  "-pix_fmt", "yuv420p", "-movflags", "+faststart", name + ".mp4"], stdin=subprocess.PIPE)
     for i in range(N): s = state(i / FPS); out.stdin.write(compose(Image.open(seen[s]), s, i / FPS).tobytes())
@@ -118,3 +120,5 @@ if __name__ == "__main__":
     small[0].save(name + ".webp", save_all=True, append_images=small[1:], duration=round(1000 * T / len(small)), loop=0, quality=60, method=4, kmin=17, kmax=18)   # a full picture every 18 keeps old edges from staying behind
     print({x: os.path.getsize(name + x) // 1024 for x in (".mp4", ".webp")}, "KB")
     if not keep: shutil.rmtree(tmp)
+
+if __name__ == "__main__": make("madang-tour")

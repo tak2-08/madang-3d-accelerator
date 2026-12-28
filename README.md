@@ -1,6 +1,6 @@
 # MADANG: a 3D AI accelerator with an empty centre
 
-**English** | [中文](README.zh.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [**Read the long version**](docs/madang-long.en.md) | [Appendix](docs/madang-appendix.en.md)
+**English** | [中文](README.zh.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [**Read the long version**](docs/madang-long.en.md) | [Appendix](docs/madang-appendix.en.md) | [**Improved version**](docs/madang-improved.en.md)
 
 > What if we took the centre core out of an AI chip and lowered a water block into its place?
 
@@ -19,8 +19,8 @@ Stacking compute cores right on top of memory shortens the data path. But heat g
 These are paper estimates from the [shared model](model/). Nothing has been built or measured.
 
 - **Build:** eight compute chiplets in a ring, a one-piece water block over the top and into the centre, an SRAM tier, and nine HBM4E stacks (288 GB)
-- **Heat:** the hottest point in the HBM is 67.3°C at 705 W with 40°C water, against 75.8°C with an ordinary cold plate. A full 3×3 with the same total power peaks at about the same temperature, but its centre HBM runs about 10°C hotter
-- **Memory:** 19.7 TB/s with the HBM held to 85°C, at about 1,005 W for the whole chip. If the water enters at 40°C and warms up on the way, this falls by about 8%
+- **Heat:** the hottest point in the HBM is 67.3°C at 705 W with 40°C water entering the chip, against 75.8°C with an ordinary cold plate. A full 3×3 with the same total power peaks at about the same temperature, but its centre HBM runs about 10°C hotter
+- **Memory:** 19.5 TB/s with the HBM held to 85°C, at about 1,002 W for the whole chip. This is for water entering the chip at 40°C. If the building's facility water is at 40°C (ASHRAE W40), about 45°C reaches the chip and this falls to 16.7 TB/s
 - **Compute:** 6.6 PFLOPS (FP8), assuming the power efficiency of today's chips
 - **Power and data paths:** about 29% less voltage drop than a full 3×3, and an average core-to-core delay of 6.1 ns instead of 9.6 ns thanks to the SRAM tier
 - **Main weakness:** total compute is about a third of the newest accelerators, so long prompts are slow. The bonding, the contact at two heights and the water flow have not been tested on real parts
@@ -85,6 +85,18 @@ The equations we solved, the values we put in and a worked example by hand are i
 ## Size, cost and performance (paper estimate)
 
 The compute dies total 968 mm² and the chip draws about 1 kW. We put parts and assembly at about USD 8,400 to USD 33,100 (middle case USD 19,800), most of it HBM. Bandwidth, at 20 TB/s, is close to the newest accelerators, but **total compute is about a third of theirs, so it falls far behind when processing long prompts.** It is best suited to token generation. The comparison is in [section 13 of the long version](docs/madang-long.en.md#13-rough-size-cost-and-performance), and the working is in the [appendix](docs/madang-appendix.en.md).
+
+## Improved version: flip the HBM and cool it from below too
+
+![Sections of the original (A) and the improved version (B)](images/imp-04-before-after.png)
+
+The biggest weakness of the structure above is that the HBM heats up first and runs at only about 54% of its full speed. The improved version, proposed by Claude, flips the HBM so that its signals and power go up into the SRAM tier, and puts a second water plate on the freed underside. The core ring, the T-shaped water block and the SRAM tier stay.
+
+- **Memory:** with the same 40°C water, 19.5 TB/s becomes 36.0 TB/s, and the HBM peak falls from 85°C to 66°C
+- **Speed:** for 64 users at once, 7,691 tokens per second become 14,203
+- **The price:** power rises from 1,002 W to 1,338 W and the estimated cost by about 6%. The side columns carry twice the current, water runs under the chip, and a flipped HBM is not a standard part
+
+These are paper estimates as well. The dimensions and fabrication of the water block and the results for each ASHRAE class are in the [text on the improved version](docs/madang-improved.en.md).
 
 ## Who could make it
 

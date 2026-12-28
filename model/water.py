@@ -11,7 +11,7 @@ K_CU = 390.                                          # W/mK
 W_CH, W_FIN, H_CH = 50e-6, 50e-6, 300e-6             # channel width, wall between channels, depth [a]
 SIDE = 36e-3                                         # heated plate, as in thermal.py
 FLOW = 5.                                            # litres per minute, whole plate [a]
-HEAT = 480 + 45 + 58 + 9 * 35.8                      # W taken by the water at the 85 C limit
+HEAT = 480 + 45 + 58 + 9 * 35.4                      # W taken by the water at the 85 C limit
 K_ENDS = 1.5                                         # velocity heads lost at each zone's inlet and outlet [a]
 
 def duct(w, h, n=60):

@@ -8,7 +8,7 @@ Run:  python3 congestion.py     (standard library only, about a minute)
 import heapq, itertools, random
 from noc import graph, CORES, VERT
 BW, PKT = 2.0, 256.                          # TB/s per cell boundary and direction [a]; bytes per packet [a]
-HBM_MID = 2.19                               # TB/s of the HBM stack under the hole, which has no core above it
+HBM_MID = 2.17                               # TB/s of the HBM stack under the hole, which has no core above it
 CENTRE = [("s", t, (1, 1)) for t in itertools.product((0, 1), (0, 1))]
 
 def cap(u, v):
